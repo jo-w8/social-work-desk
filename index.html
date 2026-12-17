@@ -574,16 +574,16 @@
     <!-- 2. LINE 進行中訊息摘要 -->
     <section class="bento-card">
       <div class="bento-header">
-        <span>💬 LINE@ 進行中訊息摘要</span>
-        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToLineTab()">查看全部</button>
+        <span>💬 LINE@ 家庭訊息摘要</span>
+        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('line')">查看全部</button>
       </div>
       <div class="summary-stats">
         <div class="stat-box">
-          <div id="statPending" class="stat-num">0</div>
-          <div class="stat-label">待處理訊息</div>
+          <div id="statLinePending" class="stat-num">0</div>
+          <div class="stat-label">LINE 待處理</div>
         </div>
         <div class="stat-box">
-          <div id="statSuggested" class="stat-num" style="color:var(--ios-orange);">0</div>
+          <div id="statLineSuggested" class="stat-num" style="color:var(--ios-orange);">0</div>
           <div class="stat-label">建議轉日曆/待辦</div>
         </div>
         <div class="stat-box">
@@ -591,10 +591,34 @@
           <div class="stat-label">本日行程</div>
         </div>
       </div>
-      <div id="homeMsgSummary" class="ios-list-group">載入中...</div>
+      <div id="homeLineSummary" class="ios-list-group">載入中...</div>
     </section>
 
-    <!-- 3. 本日行事曆清單 -->
+    <!-- 3. Teams 頻道訊息摘要 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>📢 Teams 頻道訊息摘要</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeTeamsChannel" class="pill pill-blue">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('teams_channel')">查看全部</button>
+        </div>
+      </div>
+      <div id="homeTeamsChannelSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <!-- 4. Teams 聊天訊息摘要 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>💭 Teams 聊天訊息摘要</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeTeamsChat" class="pill pill-orange">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('teams_chat')">查看全部</button>
+        </div>
+      </div>
+      <div id="homeTeamsChatSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <!-- 5. 本日行事曆清單 -->
     <section class="bento-card">
       <div class="bento-header">
         <span>📅 本日行事曆清單</span>
@@ -603,7 +627,7 @@
       <div id="homeTodayEvents" class="ios-list-group">載入中...</div>
     </section>
 
-    <!-- 4. 本日／未完成待辦清單 -->
+    <!-- 6. 本日／未完成待辦清單 -->
     <section class="bento-card">
       <div class="bento-header">
         <span>✅ 本日與重要待辦</span>
@@ -616,16 +640,21 @@
 
 <!-- 📋 完整工作台（三欄式） -->
 <div id="workspaceView" class="grid hidden-view mobile-hidden">
-  <!-- 欄 1：LINE@ 家庭訊息即時追蹤 -->
+  <!-- 欄 1：LINE@ / Teams 訊息分流追蹤 -->
   <section id="panel-line" class="panel mobile-active">
     <div class="panel-header">
-      <span>💬 LINE@ & Teams 訊息</span>
+      <span>💬 訊息追蹤分流</span>
       <div style="display:flex; align-items:center; gap:6px;">
         <button class="ios-btn" style="min-height:28px; padding:3px 9px; font-size:12px;" onclick="openTeamsModal()">⚙️ 頻道</button>
         <span id="pendingCount" class="pill pill-red">0 待處理</span>
       </div>
     </div>
     <div class="panel-body">
+      <div class="segmented" style="margin-bottom:8px;">
+        <button class="seg-btn active" data-source="line" onclick="setMsgSource('line', this)">💬 LINE@ <span id="cntLine"></span></button>
+        <button class="seg-btn" data-source="teams_channel" onclick="setMsgSource('teams_channel', this)">📢 頻道 <span id="cntChannel"></span></button>
+        <button class="seg-btn" data-source="teams_chat" onclick="setMsgSource('teams_chat', this)">💭 聊天 <span id="cntChat"></span></button>
+      </div>
       <div class="segmented">
         <button class="seg-btn active" onclick="setMsgFilter('pending', this)">待處理</button>
         <button class="seg-btn" onclick="setMsgFilter('suggested', this)">建議轉入</button>
@@ -829,6 +858,7 @@
     hiddenTeamsSources: [],
     tasks: [],
     events: [],
+    msgSource: 'line',
     msgFilter: 'pending',
     mode: 'calendar',
     manualListOverride: false
@@ -860,7 +890,7 @@
 
   function showSkeletons() {
     const skel = '<div class="skeleton-line" style="width:75%"></div><div class="skeleton-line" style="width:55%"></div><div class="skeleton-line" style="width:85%"></div>';
-    ['homeMsgSummary', 'homeTodayEvents', 'homeTodayTasks', 'msgList', 'eventList', 'taskList'].forEach(id => {
+    ['homeLineSummary', 'homeTeamsChannelSummary', 'homeTeamsChatSummary', 'homeTodayEvents', 'homeTodayTasks', 'msgList', 'eventList', 'taskList'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerHTML = skel;
     });
@@ -983,7 +1013,9 @@
     if (isMobileLayout()) switchMobileTab('panel-create');
     else switchDesktopView('workspace');
   }
-  function goToLineTab() {
+  function goToSourceTab(src) {
+    const btn = document.querySelector(`[data-source="${src}"]`);
+    if (btn) setMsgSource(src, btn);
     if (isMobileLayout()) switchMobileTab('panel-line');
     else switchDesktopView('workspace');
   }
@@ -1132,33 +1164,32 @@
     renderTasks();
   }
 
+  function getMsgSourceType(m) {
+    const name = m.senderName || '';
+    if (name.startsWith('[Teams')) {
+      return name.includes('[Teams · Chat]') ? 'teams_chat' : 'teams_channel';
+    }
+    return 'line';
+  }
+
   /* 渲染首頁總覽 */
   function renderHome() {
-    const pendingMsgs = state.messages.filter(m => m.status === '待處理' && isMessageVisible(m));
-    const suggestedMsgs = pendingMsgs.filter(m => m.suggestedType !== 'none');
+    const visiblePending = state.messages.filter(m => m.status === '待處理' && isMessageVisible(m));
+    const linePending = visiblePending.filter(m => getMsgSourceType(m) === 'line');
+    const channelPending = visiblePending.filter(m => getMsgSourceType(m) === 'teams_channel');
+    const chatPending = visiblePending.filter(m => getMsgSourceType(m) === 'teams_chat');
+    const lineSuggested = linePending.filter(m => m.suggestedType !== 'none');
     const todayEvents = state.events.filter(ev => ev.isToday);
 
-    document.getElementById('statPending').textContent = pendingMsgs.length;
-    document.getElementById('statSuggested').textContent = suggestedMsgs.length;
+    document.getElementById('statLinePending').textContent = linePending.length;
+    document.getElementById('statLineSuggested').textContent = lineSuggested.length;
     document.getElementById('statTodayEvents').textContent = todayEvents.length;
+    document.getElementById('badgeTeamsChannel').textContent = `${channelPending.length} 待處理`;
+    document.getElementById('badgeTeamsChat').textContent = `${chatPending.length} 待處理`;
 
-    // 進行中訊息摘要（取最新 4 筆待處理）
-    const msgEl = document.getElementById('homeMsgSummary');
-    if (!pendingMsgs.length) {
-      msgEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">目前無待處理的 LINE@ 訊息 ✨</div>';
-    } else {
-      msgEl.innerHTML = pendingMsgs.slice(0, 4).map(m => `
-        <div class="event-item" style="cursor:pointer;" onclick="fillFromMessage('${escapeJs(m.id)}')">
-          <div style="min-width:0; flex:1;">
-            <div style="font-weight:600; font-size:14px;">${escapeHtml(m.senderName)}</div>
-            <div style="font-size:13px; color:#636366; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.text)}</div>
-          </div>
-          <span class="pill ${m.suggestedType==='calendar'?'pill-blue':(m.suggestedType==='task'?'pill-orange':'pill-gray')}">
-            ${m.suggestedType==='calendar'?'建議日曆':(m.suggestedType==='task'?'建議待辦':'待處理')}
-          </span>
-        </div>
-      `).join('');
-    }
+    renderHomeMsgBlock('homeLineSummary', linePending, '目前無待處理的 LINE@ 訊息 ✨');
+    renderHomeMsgBlock('homeTeamsChannelSummary', channelPending, '目前無待處理的 Teams 頻道訊息 ✨');
+    renderHomeMsgBlock('homeTeamsChatSummary', chatPending, '目前無待處理的 Teams 聊天訊息 ✨');
 
     // 本日行事曆
     const evEl = document.getElementById('homeTodayEvents');
@@ -1205,6 +1236,33 @@
     }
   }
 
+  function renderHomeMsgBlock(containerId, list, emptyText) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = `<div style="color:#8E8E93; font-size:13px; padding:14px;">${emptyText}</div>`;
+      return;
+    }
+    el.innerHTML = list.slice(0, 4).map(m => `
+      <div class="event-item" style="cursor:pointer;" onclick="fillFromMessage('${escapeJs(m.id)}')">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:600; font-size:14px;">${escapeHtml(m.senderName)}</div>
+          <div style="font-size:13px; color:#636366; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.text)}</div>
+        </div>
+        <span class="pill ${m.suggestedType==='calendar'?'pill-blue':(m.suggestedType==='task'?'pill-orange':'pill-gray')}">
+          ${m.suggestedType==='calendar'?'建議日曆':(m.suggestedType==='task'?'建議待辦':'待處理')}
+        </span>
+      </div>
+    `).join('');
+  }
+
+  function setMsgSource(source, btn) {
+    state.msgSource = source;
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMessages();
+  }
+
   function setMsgFilter(filter, btn) {
     state.msgFilter = filter;
     btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
@@ -1215,14 +1273,23 @@
   function renderMessages() {
     const container = document.getElementById('msgList');
     const visibleMessages = state.messages.filter(isMessageVisible);
-    const pendingTotal = visibleMessages.filter(m => m.status === '待處理').length;
-    document.getElementById('pendingCount').textContent = `${pendingTotal} 待處理`;
+    const pendingAll = visibleMessages.filter(m => m.status === '待處理');
+    const pendingLine = pendingAll.filter(m => getMsgSourceType(m) === 'line').length;
+    const pendingChannel = pendingAll.filter(m => getMsgSourceType(m) === 'teams_channel').length;
+    const pendingChat = pendingAll.filter(m => getMsgSourceType(m) === 'teams_chat').length;
+
+    document.getElementById('cntLine').textContent = pendingLine ? `(${pendingLine})` : '';
+    document.getElementById('cntChannel').textContent = pendingChannel ? `(${pendingChannel})` : '';
+    document.getElementById('cntChat').textContent = pendingChat ? `(${pendingChat})` : '';
+
+    document.getElementById('pendingCount').textContent = `${pendingAll.length} 待處理`;
 
     const badge = document.getElementById('mobileBadge');
-    badge.textContent = pendingTotal;
-    badge.style.display = pendingTotal > 0 ? 'inline-block' : 'none';
+    badge.textContent = pendingAll.length;
+    badge.style.display = pendingAll.length > 0 ? 'inline-block' : 'none';
 
-    const filtered = visibleMessages.filter(m => {
+    const sourceMessages = visibleMessages.filter(m => getMsgSourceType(m) === state.msgSource);
+    const filtered = sourceMessages.filter(m => {
       if (state.msgFilter === 'pending') return m.status === '待處理';
       if (state.msgFilter === 'suggested') return m.status === '待處理' && m.suggestedType !== 'none';
       if (state.msgFilter === 'archived') return m.status === '已封存';
