@@ -651,7 +651,8 @@
     </div>
     <div class="panel-body">
       <div class="segmented" style="margin-bottom:8px;">
-        <button class="seg-btn active" data-source="line" onclick="setMsgSource('line', this)">💬 LINE@ <span id="cntLine"></span></button>
+        <button class="seg-btn active" data-source="all" onclick="setMsgSource('all', this)">📊 總覽 <span id="cntAll"></span></button>
+        <button class="seg-btn" data-source="line" onclick="setMsgSource('line', this)">💬 LINE@ <span id="cntLine"></span></button>
         <button class="seg-btn" data-source="teams_channel" onclick="setMsgSource('teams_channel', this)">📢 頻道 <span id="cntChannel"></span></button>
         <button class="seg-btn" data-source="teams_chat" onclick="setMsgSource('teams_chat', this)">💭 聊天 <span id="cntChat"></span></button>
       </div>
@@ -843,6 +844,30 @@
   </div>
 </div>
 
+<!-- LINE@ 直接回覆 Modal -->
+<div id="replyModal" class="modal-backdrop" onclick="if(event.target===this) closeReplyModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span id="replyModalTitle">💬 回覆 LINE@ 訊息</span>
+      <button class="ios-btn" onclick="closeReplyModal()">取消</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="replyUserId">
+      <input type="hidden" id="replyMsgId">
+      <div id="replyOrigPreview" style="background:var(--ios-bg); padding:10px 12px; border-radius:10px; font-size:13px; color:#636366; margin-bottom:10px; max-height:90px; overflow-y:auto;"></div>
+      <div class="prefix-row" style="margin-bottom:8px;">
+        <span class="prefix-chip" onclick="setReplyText('您好，已收到您的訊息，謝謝您！')">已收到</span>
+        <span class="prefix-chip" onclick="setReplyText('您好，已收到您的訊息，社工稍後與您聯繫確認！')">稍後聯繫</span>
+        <span class="prefix-chip" onclick="setReplyText('好的沒問題，我們依約定時間見面喔～')">確認約訪</span>
+      </div>
+      <textarea id="replyText" class="form-control" rows="4" placeholder="輸入要傳送給案家的 LINE 回覆內容..."></textarea>
+      <button id="sendReplyBtn" class="ios-btn ios-btn-primary ios-btn-lg" style="margin-top:12px;" onclick="submitLineReply(this)">
+        送出 LINE 回覆
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -858,7 +883,7 @@
     hiddenTeamsSources: [],
     tasks: [],
     events: [],
-    msgSource: 'line',
+    msgSource: 'all',
     msgFilter: 'pending',
     mode: 'calendar',
     manualListOverride: false
@@ -1278,6 +1303,7 @@
     const pendingChannel = pendingAll.filter(m => getMsgSourceType(m) === 'teams_channel').length;
     const pendingChat = pendingAll.filter(m => getMsgSourceType(m) === 'teams_chat').length;
 
+    document.getElementById('cntAll').textContent = pendingAll.length ? `(${pendingAll.length})` : '';
     document.getElementById('cntLine').textContent = pendingLine ? `(${pendingLine})` : '';
     document.getElementById('cntChannel').textContent = pendingChannel ? `(${pendingChannel})` : '';
     document.getElementById('cntChat').textContent = pendingChat ? `(${pendingChat})` : '';
@@ -1288,7 +1314,9 @@
     badge.textContent = pendingAll.length;
     badge.style.display = pendingAll.length > 0 ? 'inline-block' : 'none';
 
-    const sourceMessages = visibleMessages.filter(m => getMsgSourceType(m) === state.msgSource);
+    const sourceMessages = state.msgSource === 'all'
+      ? visibleMessages
+      : visibleMessages.filter(m => getMsgSourceType(m) === state.msgSource);
     const filtered = sourceMessages.filter(m => {
       if (state.msgFilter === 'pending') return m.status === '待處理';
       if (state.msgFilter === 'suggested') return m.status === '待處理' && m.suggestedType !== 'none';
@@ -1315,6 +1343,11 @@
         actionRight = `<button class="ios-btn" onclick="archiveMsg('${escapeJs(m.id)}', this)">封存</button>`;
       }
 
+      const isLine = getMsgSourceType(m) === 'line';
+      const replyBtnHtml = isLine
+        ? `<button class="ios-btn" onclick="openReplyModal('${escapeJs(m.id)}')">💬 回覆</button>`
+        : `<a class="ios-btn" href="https://teams.microsoft.com/" target="_blank" style="text-decoration:none;" title="Teams 需於 Teams App/網頁回覆">↗️ Teams</a>`;
+
       return `
         <div class="msg-card ${isDone ? 'done' : ''}">
           <div class="msg-top">
@@ -1327,7 +1360,10 @@
           <div class="msg-text">${escapeHtml(m.text)}</div>
           <div style="font-size:12px; color:#8E8E93;">${badgeHtml} ${escapeHtml(m.reason)}</div>
           <div class="msg-actions">
-            <button class="ios-btn ios-btn-primary" onclick="fillFromMessage('${escapeJs(m.id)}')">➡️ 帶入建檔</button>
+            <div style="display:flex; gap:6px;">
+              <button class="ios-btn ios-btn-primary" onclick="fillFromMessage('${escapeJs(m.id)}')">➡️ 帶入建檔</button>
+              ${replyBtnHtml}
+            </div>
             ${actionRight}
           </div>
         </div>
@@ -1731,6 +1767,39 @@
       loadData(true);
     } catch (err) {
       showToast('設定失敗：' + err.message);
+    }
+  }
+
+  /* LINE@ 網頁直接回覆 */
+  function openReplyModal(msgId) {
+    const m = state.messages.find(x => x.id === msgId);
+    if (!m) return;
+    document.getElementById('replyUserId').value = m.userId;
+    document.getElementById('replyMsgId').value = m.id;
+    document.getElementById('replyModalTitle').textContent = `💬 回覆：${m.senderName}`;
+    document.getElementById('replyOrigPreview').textContent = m.text;
+    document.getElementById('replyText').value = '';
+    document.getElementById('replyModal').classList.add('open');
+    setTimeout(() => document.getElementById('replyText').focus(), 100);
+  }
+  function closeReplyModal() {
+    document.getElementById('replyModal').classList.remove('open');
+  }
+  function setReplyText(txt) {
+    document.getElementById('replyText').value = txt;
+  }
+  async function submitLineReply(btn) {
+    const userId = document.getElementById('replyUserId').value;
+    const messageId = document.getElementById('replyMsgId').value;
+    const text = document.getElementById('replyText').value.trim();
+    if (!text) return showToast('請輸入回覆內容');
+    try {
+      await callGasApi('replyLineMessage', { userId, text, messageId }, btn, '傳送中');
+      closeReplyModal();
+      showToast('已成功回覆 LINE@ 訊息');
+      loadData(true);
+    } catch (err) {
+      showToast('回覆失敗：' + err.message);
     }
   }
 
