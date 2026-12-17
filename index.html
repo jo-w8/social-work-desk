@@ -1202,7 +1202,7 @@
             <div style="font-weight:600; font-size:14px;">${escapeHtml(ev.title)}</div>
             ${ev.location ? `<div class="task-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
           </div>
-          <div class="event-time">${ev.isAllDay ? '全天' : `${ev.start.slice(6)} - ${ev.end}`}</div>
+          <div class="event-time">${ev.weekday ? `(${ev.weekday}) ` : ''}${ev.isAllDay ? '全天' : `${ev.start.slice(6)} - ${ev.end}`}</div>
         </div>
       `).join('');
     }
@@ -1500,7 +1500,7 @@
           <div style="font-weight:600; font-size:14px;">${escapeHtml(ev.title)}</div>
           ${ev.location ? `<div class="task-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
         </div>
-        <div class="event-time">${ev.isAllDay ? ev.start.slice(0,5) + ' 全天' : `${ev.start} - ${ev.end}`}</div>
+        <div class="event-time">${ev.isAllDay ? `${ev.start.slice(0,5)}${ev.weekday ? `(${ev.weekday})` : ''} 全天` : `${ev.start.slice(0,5)}${ev.weekday ? `(${ev.weekday})` : ''} ${ev.start.slice(6)} - ${ev.end}`}</div>
       </div>
     `).join('');
   }
