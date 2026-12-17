@@ -618,7 +618,19 @@
       <div id="homeTeamsChatSummary" class="ios-list-group">載入中...</div>
     </section>
 
-    <!-- 5. 本日行事曆清單 -->
+    <!-- 5. 本日 Outlook 信件摘要 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>📧 本日 Outlook 信件摘要</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeOutlook" class="pill pill-green">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('outlook')">查看全部</button>
+        </div>
+      </div>
+      <div id="homeOutlookSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <!-- 6. 本日行事曆清單 -->
     <section class="bento-card">
       <div class="bento-header">
         <span>📅 本日行事曆清單</span>
@@ -627,7 +639,7 @@
       <div id="homeTodayEvents" class="ios-list-group">載入中...</div>
     </section>
 
-    <!-- 6. 本日／未完成待辦清單 -->
+    <!-- 7. 本日／未完成待辦清單 -->
     <section class="bento-card">
       <div class="bento-header">
         <span>✅ 本日與重要待辦</span>
@@ -652,9 +664,10 @@
     <div class="panel-body">
       <div class="segmented" style="margin-bottom:8px;">
         <button class="seg-btn active" data-source="all" onclick="setMsgSource('all', this)">📊 總覽 <span id="cntAll"></span></button>
-        <button class="seg-btn" data-source="line" onclick="setMsgSource('line', this)">💬 LINE@ <span id="cntLine"></span></button>
+        <button class="seg-btn" data-source="line" onclick="setMsgSource('line', this)">💬 LINE <span id="cntLine"></span></button>
         <button class="seg-btn" data-source="teams_channel" onclick="setMsgSource('teams_channel', this)">📢 頻道 <span id="cntChannel"></span></button>
         <button class="seg-btn" data-source="teams_chat" onclick="setMsgSource('teams_chat', this)">💭 聊天 <span id="cntChat"></span></button>
+        <button class="seg-btn" data-source="outlook" onclick="setMsgSource('outlook', this)">📧 信件 <span id="cntOutlook"></span></button>
       </div>
       <div class="segmented">
         <button class="seg-btn active" onclick="setMsgFilter('pending', this)">待處理</button>
@@ -915,7 +928,7 @@
 
   function showSkeletons() {
     const skel = '<div class="skeleton-line" style="width:75%"></div><div class="skeleton-line" style="width:55%"></div><div class="skeleton-line" style="width:85%"></div>';
-    ['homeLineSummary', 'homeTeamsChannelSummary', 'homeTeamsChatSummary', 'homeTodayEvents', 'homeTodayTasks', 'msgList', 'eventList', 'taskList'].forEach(id => {
+    ['homeLineSummary', 'homeTeamsChannelSummary', 'homeTeamsChatSummary', 'homeOutlookSummary', 'homeTodayEvents', 'homeTodayTasks', 'msgList', 'eventList', 'taskList'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerHTML = skel;
     });
@@ -1191,6 +1204,7 @@
 
   function getMsgSourceType(m) {
     const name = m.senderName || '';
+    if (name.startsWith('[Outlook]')) return 'outlook';
     if (name.startsWith('[Teams')) {
       return name.includes('[Teams · Chat]') ? 'teams_chat' : 'teams_channel';
     }
@@ -1203,6 +1217,7 @@
     const linePending = visiblePending.filter(m => getMsgSourceType(m) === 'line');
     const channelPending = visiblePending.filter(m => getMsgSourceType(m) === 'teams_channel');
     const chatPending = visiblePending.filter(m => getMsgSourceType(m) === 'teams_chat');
+    const outlookPending = visiblePending.filter(m => getMsgSourceType(m) === 'outlook');
     const lineSuggested = linePending.filter(m => m.suggestedType !== 'none');
     const todayEvents = state.events.filter(ev => ev.isToday);
 
@@ -1211,12 +1226,14 @@
     document.getElementById('statTodayEvents').textContent = todayEvents.length;
     document.getElementById('badgeTeamsChannel').textContent = `${channelPending.length} 待處理`;
     document.getElementById('badgeTeamsChat').textContent = `${chatPending.length} 待處理`;
+    document.getElementById('badgeOutlook').textContent = `${outlookPending.length} 待處理`;
 
     renderHomeMsgBlock('homeLineSummary', linePending, '目前無待處理的 LINE@ 訊息 ✨');
     renderHomeMsgBlock('homeTeamsChannelSummary', channelPending, '目前無待處理的 Teams 頻道訊息 ✨');
     renderHomeMsgBlock('homeTeamsChatSummary', chatPending, '目前無待處理的 Teams 聊天訊息 ✨');
+    renderHomeMsgBlock('homeOutlookSummary', outlookPending, '目前無待處理的 Outlook 信件 ✨');
 
-    // 本日行事曆
+    // 本日行事曆（加入日期 MM/dd 與星期）
     const evEl = document.getElementById('homeTodayEvents');
     if (!todayEvents.length) {
       evEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">今日無排定行事曆行程</div>';
@@ -1227,7 +1244,7 @@
             <div style="font-weight:600; font-size:14px;">${escapeHtml(ev.title)}</div>
             ${ev.location ? `<div class="task-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
           </div>
-          <div class="event-time">${ev.weekday ? `(${ev.weekday}) ` : ''}${ev.isAllDay ? '全天' : `${ev.start.slice(6)} - ${ev.end}`}</div>
+          <div class="event-time">${ev.start.slice(0,5)}${ev.weekday ? `(${ev.weekday})` : ''} ${ev.isAllDay ? '全天' : `${ev.start.slice(6)} - ${ev.end}`}</div>
         </div>
       `).join('');
     }
@@ -1302,11 +1319,13 @@
     const pendingLine = pendingAll.filter(m => getMsgSourceType(m) === 'line').length;
     const pendingChannel = pendingAll.filter(m => getMsgSourceType(m) === 'teams_channel').length;
     const pendingChat = pendingAll.filter(m => getMsgSourceType(m) === 'teams_chat').length;
+    const pendingOutlook = pendingAll.filter(m => getMsgSourceType(m) === 'outlook').length;
 
     document.getElementById('cntAll').textContent = pendingAll.length ? `(${pendingAll.length})` : '';
     document.getElementById('cntLine').textContent = pendingLine ? `(${pendingLine})` : '';
     document.getElementById('cntChannel').textContent = pendingChannel ? `(${pendingChannel})` : '';
     document.getElementById('cntChat').textContent = pendingChat ? `(${pendingChat})` : '';
+    document.getElementById('cntOutlook').textContent = pendingOutlook ? `(${pendingOutlook})` : '';
 
     document.getElementById('pendingCount').textContent = `${pendingAll.length} 待處理`;
 
@@ -1343,10 +1362,15 @@
         actionRight = `<button class="ios-btn" onclick="archiveMsg('${escapeJs(m.id)}', this)">封存</button>`;
       }
 
-      const isLine = getMsgSourceType(m) === 'line';
-      const replyBtnHtml = isLine
-        ? `<button class="ios-btn" onclick="openReplyModal('${escapeJs(m.id)}')">💬 回覆</button>`
-        : `<a class="ios-btn" href="https://teams.microsoft.com/" target="_blank" style="text-decoration:none;" title="Teams 需於 Teams App/網頁回覆">↗️ Teams</a>`;
+      const srcType = getMsgSourceType(m);
+      let replyBtnHtml = '';
+      if (srcType === 'line') {
+        replyBtnHtml = `<button class="ios-btn" onclick="openReplyModal('${escapeJs(m.id)}')">💬 回覆</button>`;
+      } else if (srcType === 'outlook') {
+        replyBtnHtml = `<a class="ios-btn" href="https://outlook.office.com/mail/" target="_blank" style="text-decoration:none;">↗️ Outlook</a>`;
+      } else {
+        replyBtnHtml = `<a class="ios-btn" href="https://teams.microsoft.com/" target="_blank" style="text-decoration:none;" title="Teams 需於 Teams App/網頁回覆">↗️ Teams</a>`;
+      }
 
       return `
         <div class="msg-card ${isDone ? 'done' : ''}">
