@@ -85,6 +85,14 @@
       gap: 8px;
     }
 
+    .desktop-nav-switch {
+      display: flex;
+      background: var(--ios-fill);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -95,6 +103,78 @@
 
     .desktop-only { display: inline-flex; align-items: center; gap: 4px; }
 
+    /* 首頁 Bento Grid */
+    .home-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+
+    .home-greeting {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .home-greeting h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+    .home-date { font-size: 13px; color: var(--ios-subtext); font-weight: 600; }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .bento-card {
+      background: var(--ios-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bento-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .weather-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #007AFF 0%, #5AC8FA 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      gap: 12px;
+    }
+    .weather-temp { font-size: 36px; font-weight: 700; letter-spacing: -1px; line-height: 1; }
+    .weather-desc { font-size: 14px; font-weight: 600; margin-top: 4px; opacity: 0.95; }
+    .weather-meta { text-align: right; font-size: 12px; line-height: 1.6; opacity: 0.95; }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--ios-bg);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 700; color: var(--ios-blue); }
+    .stat-label { font-size: 11px; color: var(--ios-subtext); font-weight: 600; margin-top: 2px; }
+
+    /* 電腦版三欄排版 */
     .grid {
       display: grid;
       grid-template-columns: 1.12fr 1fr 1.05fr;
@@ -103,6 +183,8 @@
       max-width: 1520px;
       margin: 0 auto;
     }
+
+    .hidden-view { display: none !important; }
 
     .panel {
       background: var(--ios-card);
@@ -144,7 +226,7 @@
       flex: 1;
       border: none;
       background: transparent;
-      padding: 7px 6px;
+      padding: 7px 8px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
@@ -267,12 +349,19 @@
     .bottom-tabbar { display: none; }
 
     @media (max-width: 1023px) {
-      .desktop-only { display: none; }
+      .desktop-only, .desktop-nav-switch { display: none !important; }
       header { padding: 10px 14px; }
       header h1 { font-size: 17px; }
-      .grid { display: block; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+
+      .home-container { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+      .bento-grid { grid-template-columns: 1fr; gap: 12px; }
+      .home-container.mobile-hidden { display: none !important; }
+
+      .grid { display: block !important; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+      .grid.mobile-hidden { display: none !important; }
       .panel { display: none; max-height: none; min-height: calc(100vh - 150px); }
       .panel.mobile-active { display: flex; }
+
       .form-control { font-size: 16px; min-height: 44px; }
       .row-2 { grid-template-columns: 1fr; gap: 0; }
 
@@ -282,7 +371,7 @@
         backdrop-filter: saturate(180%) blur(20px);
         -webkit-backdrop-filter: saturate(180%) blur(20px);
         border-top: 0.5px solid var(--ios-separator);
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
         justify-content: space-around;
       }
       .tabbar-item {
@@ -304,10 +393,11 @@
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet { background: var(--ios-card); width: 100%; max-width: 420px; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal-sheet { background: var(--ios-card); width: 100%; max-width: 440px; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
     .modal-header { padding: 14px 16px; border-bottom: 0.5px solid var(--ios-separator); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
-    .modal-body { padding: 14px 16px; max-height: 65vh; overflow-y: auto; }
+    .modal-body { padding: 14px 16px; max-height: 68vh; overflow-y: auto; }
     .list-manage-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--ios-bg); border-radius: 10px; margin-bottom: 8px; gap: 8px; }
+    .list-manage-row.is-hidden { opacity: 0.65; }
 
     .toast {
       position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
@@ -336,6 +426,10 @@
 
 <header>
   <h1>📋 社工整合工作台</h1>
+  <div class="desktop-nav-switch">
+    <button id="navHomeBtn" class="seg-btn active" onclick="switchDesktopView('home')">🏠 今日首頁</button>
+    <button id="navWorkBtn" class="seg-btn" onclick="switchDesktopView('workspace')">📋 完整工作台</button>
+  </div>
   <div class="header-actions">
     <label class="desktop-only" style="cursor:pointer;">
       <input type="checkbox" id="autoRefresh" checked> 30秒自動追蹤
@@ -346,7 +440,77 @@
   </div>
 </header>
 
-<div class="grid">
+<!-- 🏠 首頁視圖 -->
+<main id="homeView" class="home-container">
+  <div class="home-greeting">
+    <div>
+      <h2>今日工作總覽</h2>
+      <div id="homeDateLabel" class="home-date">載入日期中...</div>
+    </div>
+    <button class="ios-btn ios-btn-primary" onclick="goQuickCreate()">➕ 快速新增行程 / 待辦</button>
+  </div>
+
+  <div class="bento-grid">
+    <!-- 1. 天氣卡片 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>🌤️ 台北市南港區天氣</span>
+        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="loadWeather()">更新天氣</button>
+      </div>
+      <div id="weatherBox" class="weather-box">
+        <div>
+          <div class="weather-temp">--°C</div>
+          <div class="weather-desc">載入天氣中...</div>
+        </div>
+        <div class="weather-meta">取得南港區即時氣象...</div>
+      </div>
+    </section>
+
+    <!-- 2. LINE 進行中訊息摘要 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>💬 LINE@ 進行中訊息摘要</span>
+        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToLineTab()">查看全部</button>
+      </div>
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div id="statPending" class="stat-num">0</div>
+          <div class="stat-label">待處理訊息</div>
+        </div>
+        <div class="stat-box">
+          <div id="statSuggested" class="stat-num" style="color:var(--ios-orange);">0</div>
+          <div class="stat-label">建議轉日曆/待辦</div>
+        </div>
+        <div class="stat-box">
+          <div id="statTodayEvents" class="stat-num" style="color:var(--ios-green);">0</div>
+          <div class="stat-label">本日行程</div>
+        </div>
+      </div>
+      <div id="homeMsgSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <!-- 3. 本日行事曆清單 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>📅 本日行事曆清單</span>
+        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToOverviewTab()">未來 7 天</button>
+      </div>
+      <div id="homeTodayEvents" class="ios-list-group">載入中...</div>
+    </section>
+
+    <!-- 4. 本日／未完成待辦清單 -->
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>✅ 本日與重要待辦</span>
+        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="openListModal()">⚙️ 管理清單</button>
+      </div>
+      <div id="homeTodayTasks" class="ios-list-group">載入中...</div>
+    </section>
+  </div>
+</main>
+
+<!-- 📋 完整工作台（三欄式） -->
+<div id="workspaceView" class="grid hidden-view mobile-hidden">
   <!-- 欄 1：LINE@ 家庭訊息即時追蹤 -->
   <section id="panel-line" class="panel mobile-active">
     <div class="panel-header">
@@ -479,22 +643,28 @@
   </section>
 </div>
 
+<!-- iPhone 底部 4 分頁導覽列 -->
 <nav class="bottom-tabbar">
-  <button class="tabbar-item active" data-tab="panel-line" onclick="switchMobileTab('panel-line')">
+  <button class="tabbar-item active" data-tab="home" onclick="switchMobileTab('home')">
+    <span class="tabbar-icon">🏠</span>
+    <span>首頁</span>
+  </button>
+  <button class="tabbar-item" data-tab="panel-line" onclick="switchMobileTab('panel-line')">
     <span class="tabbar-icon">💬</span>
-    <span>LINE追蹤</span>
+    <span>LINE</span>
     <span id="mobileBadge" class="tabbar-badge" style="display:none;">0</span>
   </button>
   <button class="tabbar-item" data-tab="panel-create" onclick="switchMobileTab('panel-create')">
     <span class="tabbar-icon">➕</span>
-    <span>快速新增</span>
+    <span>新增</span>
   </button>
   <button class="tabbar-item" data-tab="panel-overview" onclick="switchMobileTab('panel-overview')">
     <span class="tabbar-icon">📅</span>
-    <span>行程待辦</span>
+    <span>總覽</span>
   </button>
 </nav>
 
+<!-- 管理 Task 分流清單 Modal -->
 <div id="listModal" class="modal-backdrop" onclick="if(event.target===this) closeListModal()">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -502,10 +672,13 @@
       <button class="ios-btn" onclick="closeListModal()">完成</button>
     </div>
     <div class="modal-body">
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
         <input type="text" id="newListTitle" class="form-control" placeholder="新增分流清單（如：展力計畫、志工協調）">
         <button class="ios-btn ios-btn-primary" style="white-space:nowrap;" onclick="handleCreateList()">＋ 新增</button>
       </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ios-subtext); margin-bottom:12px; cursor:pointer; font-weight:600;">
+        <input type="checkbox" id="showHiddenListsCheck" onchange="renderManageLists()"> 👁️ 顯示已隱藏的清單
+      </label>
       <div id="manageListContainer"></div>
     </div>
   </div>
@@ -519,8 +692,10 @@
 
   let state = {
     pin: '',
+    desktopView: 'home',
     messages: [],
     taskLists: [],
+    hiddenListIds: [],
     tasks: [],
     events: [],
     msgFilter: 'pending',
@@ -530,6 +705,9 @@
 
   window.onload = function() {
     initDefaultTimes();
+    updateHomeDateLabel();
+    loadWeather();
+
     const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
     if (savedPin) {
       state.pin = savedPin;
@@ -546,6 +724,88 @@
     }, 30000);
   };
 
+  function updateHomeDateLabel() {
+    const now = new Date();
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    document.getElementById('homeDateLabel').textContent =
+      `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（週${days[now.getDay()]}）`;
+  }
+
+  /* 取得台北市南港區即時天氣（Open-Meteo 免金鑰） */
+  async function loadWeather() {
+    const box = document.getElementById('weatherBox');
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=25.055&longitude=121.607&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1';
+      const res = await fetch(url);
+      const w = await res.json();
+      const temp = Math.round(w.current.temperature_2m);
+      const feels = Math.round(w.current.apparent_temperature);
+      const tmax = Math.round(w.daily.temperature_2m_max[0]);
+      const tmin = Math.round(w.daily.temperature_2m_min[0]);
+      const rain = w.daily.precipitation_probability_max[0];
+      const info = decodeWeatherCode(w.current.weather_code);
+
+      box.innerHTML = `
+        <div>
+          <div class="weather-temp">${info.icon} ${temp}°C</div>
+          <div class="weather-desc">${info.text}（體感 ${feels}°C）</div>
+        </div>
+        <div class="weather-meta">
+          <div>最高 ${tmax}° / 最低 ${tmin}°</div>
+          <div>降雨機率 ${rain}%</div>
+          <div>${rain >= 50 ? '☂️ 建議攜帶雨具' : '✨ 適合外出訪視'}</div>
+        </div>
+      `;
+    } catch (e) {
+      box.innerHTML = '<div><div class="weather-desc">無法取得即時天氣</div></div>';
+    }
+  }
+
+  function decodeWeatherCode(code) {
+    if (code === 0) return { icon: '☀️', text: '晴朗' };
+    if (code <= 3) return { icon: '⛅', text: '多雲時晴' };
+    if (code <= 48) return { icon: '🌫️', text: '有霧' };
+    if (code <= 67) return { icon: '🌧️', text: '下雨' };
+    if (code <= 82) return { icon: '🌦️', text: '陣雨' };
+    return { icon: '⛈️', text: '雷陣雨' };
+  }
+
+  function switchDesktopView(view) {
+    state.desktopView = view;
+    document.getElementById('navHomeBtn').classList.toggle('active', view === 'home');
+    document.getElementById('navWorkBtn').classList.toggle('active', view === 'workspace');
+    document.getElementById('homeView').classList.toggle('hidden-view', view !== 'home');
+    document.getElementById('workspaceView').classList.toggle('hidden-view', view !== 'workspace');
+  }
+
+  function switchMobileTab(tab) {
+    const home = document.getElementById('homeView');
+    const ws = document.getElementById('workspaceView');
+    if (tab === 'home') {
+      home.classList.remove('mobile-hidden', 'hidden-view');
+      ws.classList.add('mobile-hidden');
+    } else {
+      home.classList.add('mobile-hidden');
+      ws.classList.remove('mobile-hidden', 'hidden-view');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('mobile-active'));
+      document.getElementById(tab).classList.add('mobile-active');
+    }
+    document.querySelectorAll('.tabbar-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  }
+
+  function goQuickCreate() {
+    if (window.innerWidth < 1024) switchMobileTab('panel-create');
+    else switchDesktopView('workspace');
+  }
+  function goToLineTab() {
+    if (window.innerWidth < 1024) switchMobileTab('panel-line');
+    else switchDesktopView('workspace');
+  }
+  function goToOverviewTab() {
+    if (window.innerWidth < 1024) switchMobileTab('panel-overview');
+    else switchDesktopView('workspace');
+  }
+
   async function callGasApi(action, payload = {}) {
     const res = await fetch(GAS_API_URL, {
       method: 'POST',
@@ -560,9 +820,7 @@
       document.getElementById('lockError').textContent = '密碼錯誤，請重新輸入';
       throw new Error('密碼錯誤');
     }
-    if (!json.ok) {
-      throw new Error(json.message || json.error || '未知錯誤');
-    }
+    if (!json.ok) throw new Error(json.message || json.error || '未知錯誤');
     return json.data;
   }
 
@@ -572,10 +830,7 @@
     const errEl = document.getElementById('lockError');
     const btn = document.getElementById('unlockBtn');
 
-    if (!pin) {
-      errEl.textContent = '請輸入密碼';
-      return;
-    }
+    if (!pin) { errEl.textContent = '請輸入密碼'; return; }
 
     btn.disabled = true;
     btn.textContent = '驗證中...';
@@ -584,9 +839,7 @@
 
     try {
       const data = await callGasApi('getDashboardData');
-      if (document.getElementById('rememberPin').checked) {
-        localStorage.setItem(PIN_STORAGE_KEY, pin);
-      }
+      if (document.getElementById('rememberPin').checked) localStorage.setItem(PIN_STORAGE_KEY, pin);
       document.getElementById('lockScreen').style.display = 'none';
       input.value = '';
       applyDashboardData(data);
@@ -606,12 +859,6 @@
     document.getElementById('pinInput').focus();
   }
 
-  function switchMobileTab(panelId) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('mobile-active'));
-    document.getElementById(panelId).classList.add('mobile-active');
-    document.querySelectorAll('.tabbar-item').forEach(b => b.classList.toggle('active', b.dataset.tab === panelId));
-  }
-
   function initDefaultTimes() {
     const now = new Date();
     now.setMinutes(0, 0, 0);
@@ -629,6 +876,7 @@
   function applyDashboardData(data) {
     state.messages = data.messages || [];
     state.taskLists = data.taskLists || [];
+    state.hiddenListIds = data.hiddenListIds || [];
     state.tasks = data.tasks || [];
     state.events = data.events || [];
     renderAll();
@@ -647,12 +895,90 @@
     }
   }
 
+  function getVisibleTaskLists() {
+    return state.taskLists.filter(l => !state.hiddenListIds.includes(l.id));
+  }
+
   function renderAll() {
+    renderHome();
     renderMessages();
     renderTaskListOptions();
     renderManageLists();
     renderEvents();
     renderTasks();
+  }
+
+  /* 渲染首頁總覽 */
+  function renderHome() {
+    const pendingMsgs = state.messages.filter(m => m.status === '待處理');
+    const suggestedMsgs = pendingMsgs.filter(m => m.suggestedType !== 'none');
+    const todayEvents = state.events.filter(ev => ev.isToday);
+
+    document.getElementById('statPending').textContent = pendingMsgs.length;
+    document.getElementById('statSuggested').textContent = suggestedMsgs.length;
+    document.getElementById('statTodayEvents').textContent = todayEvents.length;
+
+    // 進行中訊息摘要（取最新 4 筆待處理）
+    const msgEl = document.getElementById('homeMsgSummary');
+    if (!pendingMsgs.length) {
+      msgEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">目前無待處理的 LINE@ 訊息 ✨</div>';
+    } else {
+      msgEl.innerHTML = pendingMsgs.slice(0, 4).map(m => `
+        <div class="event-item" style="cursor:pointer;" onclick="fillFromMessage('${escapeJs(m.id)}')">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:600; font-size:14px;">${escapeHtml(m.senderName)}</div>
+            <div style="font-size:13px; color:#636366; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.text)}</div>
+          </div>
+          <span class="pill ${m.suggestedType==='calendar'?'pill-blue':(m.suggestedType==='task'?'pill-orange':'pill-gray')}">
+            ${m.suggestedType==='calendar'?'建議日曆':(m.suggestedType==='task'?'建議待辦':'待處理')}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // 本日行事曆
+    const evEl = document.getElementById('homeTodayEvents');
+    if (!todayEvents.length) {
+      evEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">今日無排定行事曆行程</div>';
+    } else {
+      evEl.innerHTML = todayEvents.map(ev => `
+        <div class="event-item">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${escapeHtml(ev.title)}</div>
+            ${ev.location ? `<div class="task-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
+          </div>
+          <div class="event-time">${ev.isAllDay ? '全天' : `${ev.start.slice(6)} - ${ev.end}`}</div>
+        </div>
+      `).join('');
+    }
+
+    // 本日與未完成重要待辦（自動排除已隱藏清單，優先顯示今天或無到期日）
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const visibleTasks = state.tasks.filter(t => !state.hiddenListIds.includes(t.listId));
+    const priorityTasks = visibleTasks
+      .slice()
+      .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))
+      .slice(0, 6);
+
+    const tEl = document.getElementById('homeTodayTasks');
+    if (!priorityTasks.length) {
+      tEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">目前沒有待辦事項 🎉</div>';
+    } else {
+      tEl.innerHTML = priorityTasks.map(t => `
+        <div class="task-item">
+          <div class="task-left">
+            <input type="checkbox" class="ios-check" onchange="finishTask('${escapeJs(t.listId)}', '${escapeJs(t.id)}')">
+            <div style="flex:1; min-width:0;">
+              <div class="task-title">${escapeHtml(t.title)}</div>
+              <div class="task-meta">
+                <span>📁 ${escapeHtml(t.listTitle)}</span>
+                ${t.due ? `<span style="color:${t.due <= todayIso ? 'var(--ios-red)' : 'var(--ios-subtext)'};">⏰ ${escapeHtml(t.due)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
   }
 
   function setMsgFilter(filter, btn) {
@@ -740,6 +1066,7 @@
 
     autoClassifyTaskList();
     if (window.innerWidth < 1024) switchMobileTab('panel-create');
+    else switchDesktopView('workspace');
     showToast('已帶入訊息內容');
   }
 
@@ -749,10 +1076,11 @@
     const hint = document.getElementById('autoClassifyHint');
     if (!text.trim()) { hint.textContent = ''; return; }
 
+    const visibleLists = getVisibleTaskLists();
     const caseKws = ['家訪', '電訪', '補件', '個案', '案主', '案母', '案童', 'line', '認養', '停扶', '補助', '訪視'];
     const adminKws = ['行政', '報帳', '核銷', '會議', '開會', '公文', '簽呈', '統計', '盤點', '紀錄'];
 
-    for (let list of state.taskLists) {
+    for (let list of visibleLists) {
       const cleanName = list.title.replace(/待辦|追蹤|清單/g, '').trim();
       if (cleanName.length >= 2 && text.includes(cleanName.toLowerCase())) {
         document.getElementById('taskListSelect').value = list.id;
@@ -857,12 +1185,13 @@
     const prevVal = sel.value;
     const prevFilter = filterSel.value;
 
-    sel.innerHTML = state.taskLists.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
-    filterSel.innerHTML = '<option value="all">全部清單</option>' +
-      state.taskLists.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+    const visibleLists = getVisibleTaskLists();
+    sel.innerHTML = visibleLists.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+    filterSel.innerHTML = '<option value="all">全部顯示清單</option>' +
+      visibleLists.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
 
-    if (prevVal && state.taskLists.some(l => l.id === prevVal)) sel.value = prevVal;
-    if (prevFilter && (prevFilter === 'all' || state.taskLists.some(l => l.id === prevFilter))) filterSel.value = prevFilter;
+    if (prevVal && visibleLists.some(l => l.id === prevVal)) sel.value = prevVal;
+    if (prevFilter && (prevFilter === 'all' || visibleLists.some(l => l.id === prevFilter))) filterSel.value = prevFilter;
   }
 
   function renderEvents() {
@@ -885,14 +1214,18 @@
   function renderTasks() {
     const el = document.getElementById('taskList');
     const filterId = document.getElementById('taskFilterSelect').value;
-    const list = state.tasks.filter(t => filterId === 'all' || t.listId === filterId);
+    const visibleLists = getVisibleTaskLists();
+    const list = state.tasks.filter(t =>
+      !state.hiddenListIds.includes(t.listId) &&
+      (filterId === 'all' || t.listId === filterId)
+    );
 
     if (!list.length) {
       el.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">目前沒有未完成待辦事項</div>';
       return;
     }
     el.innerHTML = list.map(t => {
-      const optionsHtml = state.taskLists.map(l =>
+      const optionsHtml = visibleLists.map(l =>
         `<option value="${escapeHtml(l.id)}" ${l.id === t.listId ? 'selected' : ''}>📁 ${escapeHtml(l.title)}</option>`
       ).join('');
       return `
@@ -942,9 +1275,7 @@
       await callGasApi('updateMessageStatus', { messageId: msgId, newStatus: '已封存' });
       showToast('已封存訊息');
       loadData();
-    } catch (err) {
-      showToast('操作失敗：' + err.message);
-    }
+    } catch (err) { showToast('操作失敗：' + err.message); }
   }
 
   async function unarchiveMsg(msgId) {
@@ -952,9 +1283,7 @@
       await callGasApi('updateMessageStatus', { messageId: msgId, newStatus: '待處理' });
       showToast('已恢復為待處理');
       loadData();
-    } catch (err) {
-      showToast('操作失敗：' + err.message);
-    }
+    } catch (err) { showToast('操作失敗：' + err.message); }
   }
 
   async function editAlias(userId, currentName) {
@@ -964,26 +1293,58 @@
       await callGasApi('updateContactAlias', { userId, newAlias: newName.trim() });
       showToast('已更新辨識名稱');
       loadData();
-    } catch (err) {
-      showToast('更新失敗：' + err.message);
-    }
+    } catch (err) { showToast('更新失敗：' + err.message); }
   }
 
+  /* 管理 Task 分流清單與隱藏切換 */
   function openListModal() { renderManageLists(); document.getElementById('listModal').classList.add('open'); }
   function closeListModal() { document.getElementById('listModal').classList.remove('open'); }
+
   function renderManageLists() {
     const container = document.getElementById('manageListContainer');
     if (!container) return;
-    container.innerHTML = state.taskLists.map(l => `
-      <div class="list-manage-row">
-        <span style="font-weight:600;">📁 ${escapeHtml(l.title)}</span>
-        <div style="display:flex; gap:6px;">
-          <button class="ios-btn" onclick="handleRenameList('${escapeJs(l.id)}', '${escapeJs(l.title)}')">改名</button>
-          ${state.taskLists.length > 1 ? `<button class="ios-btn ios-btn-danger" onclick="handleDeleteList('${escapeJs(l.id)}', '${escapeJs(l.title)}')">刪除</button>` : ''}
+    const showHidden = document.getElementById('showHiddenListsCheck')?.checked || false;
+    const listsToShow = state.taskLists.filter(l => showHidden || !state.hiddenListIds.includes(l.id));
+
+    if (!listsToShow.length) {
+      container.innerHTML = '<div style="color:#8E8E93; text-align:center; padding:16px;">目前沒有顯示中的清單，可勾選上方「顯示已隱藏的清單」查看</div>';
+      return;
+    }
+
+    container.innerHTML = listsToShow.map(l => {
+      const isHidden = state.hiddenListIds.includes(l.id);
+      return `
+        <div class="list-manage-row ${isHidden ? 'is-hidden' : ''}">
+          <div style="font-weight:600; display:flex; align-items:center; gap:6px;">
+            <span>📁 ${escapeHtml(l.title)}</span>
+            ${isHidden ? '<span class="pill pill-gray">已隱藏</span>' : ''}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="ios-btn" onclick="toggleListHidden('${escapeJs(l.id)}')">${isHidden ? '👁️ 顯示' : '🙈 隱藏'}</button>
+            <button class="ios-btn" onclick="handleRenameList('${escapeJs(l.id)}', '${escapeJs(l.title)}')">改名</button>
+            ${state.taskLists.length > 1 ? `<button class="ios-btn ios-btn-danger" onclick="handleDeleteList('${escapeJs(l.id)}', '${escapeJs(l.title)}')">刪除</button>` : ''}
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
+
+  async function toggleListHidden(listId) {
+    const set = new Set(state.hiddenListIds);
+    const willHide = !set.has(listId);
+    if (willHide) set.add(listId);
+    else set.delete(listId);
+
+    const hiddenIds = Array.from(set);
+    try {
+      await callGasApi('setHiddenTaskLists', { hiddenIds });
+      showToast(willHide ? '已隱藏此清單' : '已恢復顯示清單');
+      loadData();
+    } catch (err) {
+      showToast('設定失敗：' + err.message);
+    }
+  }
+
   async function handleCreateList() {
     const input = document.getElementById('newListTitle');
     const title = input.value.trim();
@@ -995,6 +1356,7 @@
       loadData();
     } catch (err) { showToast('新增失敗：' + err.message); }
   }
+
   async function handleRenameList(listId, oldTitle) {
     const newTitle = prompt('請輸入新的清單名稱：', oldTitle);
     if (!newTitle || newTitle.trim() === oldTitle) return;
@@ -1004,6 +1366,7 @@
       loadData();
     } catch (err) { showToast('改名失敗：' + err.message); }
   }
+
   async function handleDeleteList(listId, title) {
     if (!confirm(`確定要刪除「${title}」清單嗎？（清單內若有任務將會一併刪除）`)) return;
     try {
