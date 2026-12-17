@@ -514,8 +514,11 @@
   <!-- 欄 1：LINE@ 家庭訊息即時追蹤 -->
   <section id="panel-line" class="panel mobile-active">
     <div class="panel-header">
-      <span>💬 LINE@ 家庭訊息</span>
-      <span id="pendingCount" class="pill pill-red">0 待處理</span>
+      <span>💬 LINE@ & Teams 訊息</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="ios-btn" style="min-height:28px; padding:3px 9px; font-size:12px;" onclick="openTeamsModal()">⚙️ 頻道</button>
+        <span id="pendingCount" class="pill pill-red">0 待處理</span>
+      </div>
     </div>
     <div class="panel-body">
       <div class="segmented">
@@ -684,6 +687,22 @@
   </div>
 </div>
 
+<!-- 管理 Teams 隱藏頻道 Modal -->
+<div id="teamsModal" class="modal-backdrop" onclick="if(event.target===this) closeTeamsModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span>⚙️ 管理 Teams 顯示頻道</span>
+      <button class="ios-btn" onclick="closeTeamsModal()">完成</button>
+    </div>
+    <div class="modal-body">
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ios-subtext); margin-bottom:12px; cursor:pointer; font-weight:600;">
+        <input type="checkbox" id="showHiddenTeamsCheck" onchange="renderManageTeams()"> 👁️ 顯示已隱藏的頻道
+      </label>
+      <div id="manageTeamsContainer"></div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -696,6 +715,7 @@
     messages: [],
     taskLists: [],
     hiddenListIds: [],
+    hiddenTeamsSources: [],
     tasks: [],
     events: [],
     msgFilter: 'pending',
@@ -877,11 +897,17 @@
     state.messages = data.messages || [];
     state.taskLists = data.taskLists || [];
     state.hiddenListIds = data.hiddenListIds || [];
+    state.hiddenTeamsSources = data.hiddenTeamsSources || [];
     state.tasks = data.tasks || [];
     state.events = data.events || [];
     renderAll();
     const t = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
     document.getElementById('lastUpdated').textContent = `更新於 ${t}`;
+  }
+
+  function isMessageVisible(m) {
+    if (!state.hiddenTeamsSources.length) return true;
+    return !state.hiddenTeamsSources.some(src => m.senderName && m.senderName.includes(src));
   }
 
   async function loadData(silent = false) {
@@ -910,7 +936,7 @@
 
   /* 渲染首頁總覽 */
   function renderHome() {
-    const pendingMsgs = state.messages.filter(m => m.status === '待處理');
+    const pendingMsgs = state.messages.filter(m => m.status === '待處理' && isMessageVisible(m));
     const suggestedMsgs = pendingMsgs.filter(m => m.suggestedType !== 'none');
     const todayEvents = state.events.filter(ev => ev.isToday);
 
@@ -990,14 +1016,15 @@
 
   function renderMessages() {
     const container = document.getElementById('msgList');
-    const pendingTotal = state.messages.filter(m => m.status === '待處理').length;
+    const visibleMessages = state.messages.filter(isMessageVisible);
+    const pendingTotal = visibleMessages.filter(m => m.status === '待處理').length;
     document.getElementById('pendingCount').textContent = `${pendingTotal} 待處理`;
 
     const badge = document.getElementById('mobileBadge');
     badge.textContent = pendingTotal;
     badge.style.display = pendingTotal > 0 ? 'inline-block' : 'none';
 
-    const filtered = state.messages.filter(m => {
+    const filtered = visibleMessages.filter(m => {
       if (state.msgFilter === 'pending') return m.status === '待處理';
       if (state.msgFilter === 'suggested') return m.status === '待處理' && m.suggestedType !== 'none';
       if (state.msgFilter === 'archived') return m.status === '已封存';
@@ -1374,6 +1401,65 @@
       showToast('已刪除清單');
       loadData();
     } catch (err) { showToast('刪除失敗：' + err.message); }
+  }
+
+  /* 管理 Teams 頻道隱藏設定 */
+  const KNOWN_TEAMS_CHANNELS = [
+    'Chat', 'General', '★外勤登錄★', '02才藝培育 ~ ALL IN ONE', '03少年展力方案',
+    '2023相見歡', '大專生志工區', '公文資訊傳閱', '申請留言區', '各式各樣的獎助學金',
+    '物資區', '活動資訊', '台北家扶'
+  ];
+
+  function openTeamsModal() { renderManageTeams(); document.getElementById('teamsModal').classList.add('open'); }
+  function closeTeamsModal() { document.getElementById('teamsModal').classList.remove('open'); }
+
+  function renderManageTeams() {
+    const container = document.getElementById('manageTeamsContainer');
+    if (!container) return;
+    const showHidden = document.getElementById('showHiddenTeamsCheck')?.checked || false;
+
+    const dynamicSources = state.messages
+      .map(m => {
+        const match = (m.senderName || '').match(/^\[Teams · ([^\]]+)\]/);
+        return match ? match[1] : null;
+      })
+      .filter(Boolean);
+
+    const allSources = Array.from(new Set([...KNOWN_TEAMS_CHANNELS, ...dynamicSources]));
+    const toShow = allSources.filter(s => showHidden || !state.hiddenTeamsSources.includes(s));
+
+    if (!toShow.length) {
+      container.innerHTML = '<div style="color:#8E8E93; text-align:center; padding:16px;">目前沒有顯示中的頻道，可勾選上方「顯示已隱藏的頻道」查看</div>';
+      return;
+    }
+
+    container.innerHTML = toShow.map(src => {
+      const isHidden = state.hiddenTeamsSources.includes(src);
+      return `
+        <div class="list-manage-row ${isHidden ? 'is-hidden' : ''}">
+          <div style="font-weight:600; display:flex; align-items:center; gap:6px;">
+            <span>💬 ${escapeHtml(src)}</span>
+            ${isHidden ? '<span class="pill pill-gray">已隱藏</span>' : ''}
+          </div>
+          <button class="ios-btn" onclick="toggleTeamsHidden('${escapeJs(src)}')">${isHidden ? '👁️ 顯示' : '🙈 隱藏'}</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function toggleTeamsHidden(src) {
+    const set = new Set(state.hiddenTeamsSources);
+    const willHide = !set.has(src);
+    if (willHide) set.add(src);
+    else set.delete(src);
+
+    try {
+      await callGasApi('setHiddenTeamsSources', { hiddenSources: Array.from(set) });
+      showToast(willHide ? `已隱藏頻道：${src}` : `已恢復顯示：${src}`);
+      loadData();
+    } catch (err) {
+      showToast('設定失敗：' + err.message);
+    }
   }
 
   function showToast(msg) {
