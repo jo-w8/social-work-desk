@@ -2,25 +2,1031 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="1;url=https://script.google.com/macros/s/AKfycbx1BrZlDvyy-uAiyXOXtEVL3pJ8wTpcUpFsVeUOG51-G5hJ3aZgVdrFggqqcij-jFGD/exec">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="社工工作台">
   <title>社工整合工作台</title>
   <style>
-    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif; background:#f4f6f9; color:#1e293b; }
-    .card { background:#fff; padding:32px 28px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.06); text-align:center; max-width:380px; width:90%; }
-    h1 { font-size:20px; color:#0f766e; margin:0 0 8px; }
-    p { font-size:14px; color:#64748b; margin:0 0 20px; line-height:1.5; }
-    .btn { display:inline-block; background:#0f766e; color:#fff; text-decoration:none; padding:10px 20px; border-radius:8px; font-weight:600; font-size:14px; }
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-fill: rgba(120, 120, 128, 0.12);
+      --ios-separator: rgba(60, 60, 67, 0.12);
+      --ios-text: #000000;
+      --ios-subtext: #8E8E93;
+      --ios-blue: #007AFF;
+      --ios-green: #34C759;
+      --ios-orange: #FF9500;
+      --ios-red: #FF3B30;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--ios-bg);
+      color: var(--ios-text);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    /* 密碼鎖畫面 */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--ios-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      background: var(--ios-card);
+      width: 100%;
+      max-width: 360px;
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+    }
+    .lock-icon { font-size: 42px; margin-bottom: 8px; }
+    .lock-title { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+    .lock-sub { font-size: 13px; color: var(--ios-subtext); margin: 0 0 18px; }
+    .lock-error { color: var(--ios-red); font-size: 13px; margin-top: 8px; min-height: 18px; font-weight: 600; }
+
+    /* 頂部 iOS 毛玻璃導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--ios-separator);
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ios-subtext);
+    }
+
+    .desktop-only { display: inline-flex; align-items: center; gap: 4px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr 1.05fr;
+      gap: 16px;
+      padding: 16px 20px 24px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--ios-card);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 86px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 16px 10px;
+      border-bottom: 0.5px solid var(--ios-separator);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--ios-fill);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ios-text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    .ios-btn {
+      border: none;
+      background: var(--ios-fill);
+      color: var(--ios-blue);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 34px;
+    }
+    .ios-btn:active { opacity: 0.65; }
+    .ios-btn-primary { background: var(--ios-blue); color: #FFFFFF; }
+    .ios-btn-danger { background: rgba(255, 59, 48, 0.12); color: var(--ios-red); }
+    .ios-btn-lg { width: 100%; min-height: 46px; border-radius: var(--radius-md); font-size: 16px; }
+
+    .msg-card {
+      background: var(--ios-bg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .msg-card.done { opacity: 0.62; }
+
+    .msg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .sender-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 4px; }
+    .edit-alias-btn { border: none; background: transparent; cursor: pointer; font-size: 13px; padding: 2px 4px; }
+    .msg-time { font-size: 12px; color: var(--ios-subtext); }
+    .msg-text { margin: 6px 0 8px; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .pill-blue { background: rgba(0,122,255,0.12); color: var(--ios-blue); }
+    .pill-orange { background: rgba(255,149,0,0.15); color: #C96A00; }
+    .pill-green { background: rgba(52,199,89,0.15); color: #1E8E3E; }
+    .pill-gray { background: rgba(142,142,147,0.15); color: #636366; }
+    .pill-red { background: var(--ios-red); color: #fff; }
+
+    .msg-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--ios-subtext); margin-bottom: 4px; }
+    .form-label-row label { margin-bottom: 0; }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      background: var(--ios-bg);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ios-text);
+      min-height: 42px;
+    }
+    .form-control:focus { outline: none; background: #FFFFFF; border-color: var(--ios-blue); }
+
+    .prefix-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .prefix-chip {
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--ios-fill); color: var(--ios-blue); cursor: pointer;
+    }
+    .prefix-chip:active { opacity: 0.6; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auto-hint { font-size: 12px; color: var(--ios-blue); margin-top: 4px; font-weight: 500; min-height: 16px; }
+
+    .section-title {
+      font-size: 13px; font-weight: 700; color: var(--ios-subtext); margin: 14px 0 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .ios-list-group { background: var(--ios-bg); border-radius: var(--radius-md); overflow: hidden; }
+    .event-item, .task-item {
+      padding: 11px 12px; border-bottom: 0.5px solid var(--ios-separator);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .event-item:last-child, .task-item:last-child { border-bottom: none; }
+    .event-time { font-size: 12px; color: var(--ios-blue); font-weight: 600; white-space: nowrap; padding-top: 2px; }
+    .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+
+    .ios-check {
+      appearance: none; -webkit-appearance: none; width: 22px; height: 22px; min-width: 22px;
+      border-radius: 50%; border: 2px solid #C7C7CC; background: #fff; cursor: pointer; margin-top: 1px;
+    }
+    .ios-check:checked { background: var(--ios-blue); border-color: var(--ios-blue); }
+
+    .task-title { font-weight: 500; font-size: 14px; word-break: break-word; }
+    .task-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 12px; color: var(--ios-subtext); }
+
+    .task-move-select {
+      border: none; background: rgba(0, 122, 255, 0.1); color: var(--ios-blue);
+      font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; cursor: pointer; font-family: inherit;
+    }
+
+    .bottom-tabbar { display: none; }
+
+    @media (max-width: 1023px) {
+      .desktop-only { display: none; }
+      header { padding: 10px 14px; }
+      header h1 { font-size: 17px; }
+      .grid { display: block; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+      .panel { display: none; max-height: none; min-height: calc(100vh - 150px); }
+      .panel.mobile-active { display: flex; }
+      .form-control { font-size: 16px; min-height: 44px; }
+      .row-2 { grid-template-columns: 1fr; gap: 0; }
+
+      .bottom-tabbar {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border-top: 0.5px solid var(--ios-separator);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        justify-content: space-around;
+      }
+      .tabbar-item {
+        flex: 1; border: none; background: transparent; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px; padding: 4px 0;
+        color: var(--ios-subtext); font-size: 11px; font-weight: 600; cursor: pointer; position: relative;
+      }
+      .tabbar-item.active { color: var(--ios-blue); }
+      .tabbar-icon { font-size: 20px; line-height: 1.1; }
+      .tabbar-badge {
+        position: absolute; top: 0; right: calc(50% - 22px); background: var(--ios-red);
+        color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px;
+        min-width: 16px; text-align: center;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: var(--ios-card); width: 100%; max-width: 420px; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal-header { padding: 14px 16px; border-bottom: 0.5px solid var(--ios-separator); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
+    .modal-body { padding: 14px 16px; max-height: 65vh; overflow-y: auto; }
+    .list-manage-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--ios-bg); border-radius: 10px; margin-bottom: 8px; gap: 8px; }
+
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(28, 28, 30, 0.9); color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18); white-space: nowrap;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>📋 社工整合工作台</h1>
-    <p>正在為您安全導向個人工作台（需登入 Google 帳號驗證）…</p>
-    <a class="btn" href="https://script.google.com/macros/s/AKfycbx1BrZlDvyy-uAiyXOXtEVL3pJ8wTpcUpFsVeUOG51-G5hJ3aZgVdrFggqqcij-jFGD/exec">立即開啟工作台</a>
+
+<!-- 密碼鎖定畫面 -->
+<div id="lockScreen" class="lock-screen">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2 class="lock-title">社工整合工作台</h2>
+    <p class="lock-sub">請輸入存取密碼以解鎖個人資料與工作台</p>
+    <input type="password" id="pinInput" class="form-control" inputmode="numeric" placeholder="輸入密碼" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:12px;" onkeydown="if(event.key==='Enter') unlockApp()">
+    <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:13px; color:#8E8E93; margin-bottom:14px; cursor:pointer;">
+      <input type="checkbox" id="rememberPin" checked> 記住此裝置（免重複輸入）
+    </label>
+    <button id="unlockBtn" class="ios-btn ios-btn-primary ios-btn-lg" onclick="unlockApp()">解鎖進入</button>
+    <div id="lockError" class="lock-error"></div>
   </div>
-  <script>
-    window.location.replace("https://script.google.com/macros/s/AKfycbx1BrZlDvyy-uAiyXOXtEVL3pJ8wTpcUpFsVeUOG51-G5hJ3aZgVdrFggqqcij-jFGD/exec");
-  </script>
+</div>
+
+<header>
+  <h1>📋 社工整合工作台</h1>
+  <div class="header-actions">
+    <label class="desktop-only" style="cursor:pointer;">
+      <input type="checkbox" id="autoRefresh" checked> 30秒自動追蹤
+    </label>
+    <span id="lastUpdated">--</span>
+    <button class="ios-btn" onclick="loadData()">🔄 更新</button>
+    <button class="ios-btn" onclick="lockApp()" title="鎖定畫面">🔒</button>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- 欄 1：LINE@ 家庭訊息即時追蹤 -->
+  <section id="panel-line" class="panel mobile-active">
+    <div class="panel-header">
+      <span>💬 LINE@ 家庭訊息</span>
+      <span id="pendingCount" class="pill pill-red">0 待處理</span>
+    </div>
+    <div class="panel-body">
+      <div class="segmented">
+        <button class="seg-btn active" onclick="setMsgFilter('pending', this)">待處理</button>
+        <button class="seg-btn" onclick="setMsgFilter('suggested', this)">建議轉入</button>
+        <button class="seg-btn" onclick="setMsgFilter('archived', this)">已封存</button>
+        <button class="seg-btn" onclick="setMsgFilter('all', this)">全部</button>
+      </div>
+      <div id="msgList">載入中...</div>
+    </div>
+  </section>
+
+  <!-- 欄 2：快速新增 -->
+  <section id="panel-create" class="panel">
+    <div class="panel-header">
+      <span>⚡ 快速新增</span>
+      <button class="ios-btn" onclick="resetForm()">清空</button>
+    </div>
+    <div class="panel-body">
+      <input type="hidden" id="linkedMessageId">
+
+      <div class="segmented">
+        <button class="seg-btn active" data-mode="calendar" onclick="setMode('calendar')">📅 日曆</button>
+        <button class="seg-btn" data-mode="task" onclick="setMode('task')">✅ 待辦</button>
+        <button class="seg-btn" data-mode="both" onclick="setMode('both')">📅+✅ 兩者</button>
+      </div>
+
+      <div class="form-group">
+        <label>快速標籤前綴</label>
+        <div class="prefix-row">
+          <span class="prefix-chip" onclick="addPrefix('[家訪] ')">[家訪]</span>
+          <span class="prefix-chip" onclick="addPrefix('[電訪] ')">[電訪]</span>
+          <span class="prefix-chip" onclick="addPrefix('[補件追蹤] ')">[補件追蹤]</span>
+          <span class="prefix-chip" onclick="addPrefix('[行政] ')">[行政]</span>
+          <span class="prefix-chip" onclick="addPrefix('[報帳/核銷] ')">[報帳/核銷]</span>
+          <span class="prefix-chip" onclick="addPrefix('[活動/會議] ')">[活動/會議]</span>
+        </div>
+        <label>標題 *</label>
+        <input type="text" id="itemTitle" class="form-control" placeholder="例如：[家訪] 王小美家庭 - 討論開學補助" oninput="autoClassifyTaskList()">
+      </div>
+
+      <div id="calendarFields">
+        <div class="row-2">
+          <div class="form-group">
+            <label>開始時間</label>
+            <input type="datetime-local" id="startTime" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>結束時間</label>
+            <input type="datetime-local" id="endTime" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>地點 / 地址（選填）</label>
+          <input type="text" id="itemLocation" class="form-control" placeholder="例如：台北市南港區... 或 中心會談室">
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>參與者 Email（選填）</label>
+            <input type="text" id="itemGuests" class="form-control" placeholder="逗號分隔多個 Email">
+          </div>
+          <div class="form-group">
+            <label>行前提醒</label>
+            <select id="reminderMinutes" class="form-control">
+              <option value="">日曆預設</option>
+              <option value="15">15 分鐘前</option>
+              <option value="30" selected>30 分鐘前</option>
+              <option value="60">1 小時前</option>
+              <option value="1440">1 天前</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="allDay" style="width:18px; height:18px;">
+          <label for="allDay" style="margin:0; cursor:pointer; font-size:14px; color:var(--ios-text);">設為全天行程</label>
+        </div>
+      </div>
+
+      <div id="taskFields" style="display:none;">
+        <div class="row-2">
+          <div class="form-group">
+            <div class="form-label-row">
+              <label>Tasks 分流清單</label>
+              <button type="button" class="ios-btn" style="padding:2px 8px; min-height:24px; font-size:11px;" onclick="openListModal()">⚙️ 管理清單</button>
+            </div>
+            <select id="taskListSelect" class="form-control" onchange="onManualListSelect()"></select>
+            <div id="autoClassifyHint" class="auto-hint"></div>
+          </div>
+          <div class="form-group">
+            <label>截止日期（選填）</label>
+            <input type="date" id="dueDate" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>備註 / 原始訊息內容</label>
+        <textarea id="itemDesc" class="form-control" rows="3" placeholder="補充說明、訪視重點或 LINE 對話摘要..."></textarea>
+      </div>
+
+      <button id="submitBtn" class="ios-btn ios-btn-primary ios-btn-lg" onclick="submitQuickCreate()">
+        確認建立
+      </button>
+    </div>
+  </section>
+
+  <!-- 欄 3：近期行程與待辦總覽 -->
+  <section id="panel-overview" class="panel">
+    <div class="panel-header">
+      <span>📌 行程與待辦總覽</span>
+      <button class="ios-btn" onclick="openListModal()">⚙️ 分流清單</button>
+    </div>
+    <div class="panel-body">
+      <div class="section-title"><span>📅 未來 7 天日曆行程</span></div>
+      <div id="eventList" class="ios-list-group">載入中...</div>
+
+      <div class="section-title">
+        <span>✅ 未完成待辦事項</span>
+        <select id="taskFilterSelect" class="task-move-select" style="font-size:12px; padding:4px 8px;" onchange="renderTasks()">
+          <option value="all">全部清單</option>
+        </select>
+      </div>
+      <div id="taskList" class="ios-list-group">載入中...</div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-tabbar">
+  <button class="tabbar-item active" data-tab="panel-line" onclick="switchMobileTab('panel-line')">
+    <span class="tabbar-icon">💬</span>
+    <span>LINE追蹤</span>
+    <span id="mobileBadge" class="tabbar-badge" style="display:none;">0</span>
+  </button>
+  <button class="tabbar-item" data-tab="panel-create" onclick="switchMobileTab('panel-create')">
+    <span class="tabbar-icon">➕</span>
+    <span>快速新增</span>
+  </button>
+  <button class="tabbar-item" data-tab="panel-overview" onclick="switchMobileTab('panel-overview')">
+    <span class="tabbar-icon">📅</span>
+    <span>行程待辦</span>
+  </button>
+</nav>
+
+<div id="listModal" class="modal-backdrop" onclick="if(event.target===this) closeListModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span>⚙️ 管理 Tasks 分流清單</span>
+      <button class="ios-btn" onclick="closeListModal()">完成</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="newListTitle" class="form-control" placeholder="新增分流清單（如：展力計畫、志工協調）">
+        <button class="ios-btn ios-btn-primary" style="white-space:nowrap;" onclick="handleCreateList()">＋ 新增</button>
+      </div>
+      <div id="manageListContainer"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1BrZlDvyy-uAiyXOXtEVL3pJ8wTpcUpFsVeUOG51-G5hJ3aZgVdrFggqqcij-jFGD/exec';
+  const PIN_STORAGE_KEY = 'sw_desk_pin_v1';
+
+  let state = {
+    pin: '',
+    messages: [],
+    taskLists: [],
+    tasks: [],
+    events: [],
+    msgFilter: 'pending',
+    mode: 'calendar',
+    manualListOverride: false
+  };
+
+  window.onload = function() {
+    initDefaultTimes();
+    const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+    if (savedPin) {
+      state.pin = savedPin;
+      document.getElementById('lockScreen').style.display = 'none';
+      loadData();
+    } else {
+      document.getElementById('pinInput').focus();
+    }
+
+    setInterval(() => {
+      if (!state.pin) return;
+      const cb = document.getElementById('autoRefresh');
+      if (!cb || cb.checked) loadData(true);
+    }, 30000);
+  };
+
+  async function callGasApi(action, payload = {}) {
+    const res = await fetch(GAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pin: state.pin, action, payload })
+    });
+    const json = await res.json();
+    if (json.error === 'UNAUTHORIZED') {
+      localStorage.removeItem(PIN_STORAGE_KEY);
+      state.pin = '';
+      document.getElementById('lockScreen').style.display = 'flex';
+      document.getElementById('lockError').textContent = '密碼錯誤，請重新輸入';
+      throw new Error('密碼錯誤');
+    }
+    if (!json.ok) {
+      throw new Error(json.message || json.error || '未知錯誤');
+    }
+    return json.data;
+  }
+
+  async function unlockApp() {
+    const input = document.getElementById('pinInput');
+    const pin = input.value.trim();
+    const errEl = document.getElementById('lockError');
+    const btn = document.getElementById('unlockBtn');
+
+    if (!pin) {
+      errEl.textContent = '請輸入密碼';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '驗證中...';
+    errEl.textContent = '';
+    state.pin = pin;
+
+    try {
+      const data = await callGasApi('getDashboardData');
+      if (document.getElementById('rememberPin').checked) {
+        localStorage.setItem(PIN_STORAGE_KEY, pin);
+      }
+      document.getElementById('lockScreen').style.display = 'none';
+      input.value = '';
+      applyDashboardData(data);
+    } catch (e) {
+      errEl.textContent = e.message || '驗證失敗';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '解鎖進入';
+    }
+  }
+
+  function lockApp() {
+    localStorage.removeItem(PIN_STORAGE_KEY);
+    state.pin = '';
+    document.getElementById('lockError').textContent = '';
+    document.getElementById('lockScreen').style.display = 'flex';
+    document.getElementById('pinInput').focus();
+  }
+
+  function switchMobileTab(panelId) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('mobile-active'));
+    document.getElementById(panelId).classList.add('mobile-active');
+    document.querySelectorAll('.tabbar-item').forEach(b => b.classList.toggle('active', b.dataset.tab === panelId));
+  }
+
+  function initDefaultTimes() {
+    const now = new Date();
+    now.setMinutes(0, 0, 0);
+    now.setHours(now.getHours() + 1);
+    const end = new Date(now.getTime() + 60 * 60 * 1000);
+    document.getElementById('startTime').value = toLocalInput(now);
+    document.getElementById('endTime').value = toLocalInput(end);
+  }
+
+  function toLocalInput(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function applyDashboardData(data) {
+    state.messages = data.messages || [];
+    state.taskLists = data.taskLists || [];
+    state.tasks = data.tasks || [];
+    state.events = data.events || [];
+    renderAll();
+    const t = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    document.getElementById('lastUpdated').textContent = `更新於 ${t}`;
+  }
+
+  async function loadData(silent = false) {
+    if (!state.pin) return;
+    if (!silent) document.getElementById('lastUpdated').textContent = '更新中...';
+    try {
+      const data = await callGasApi('getDashboardData');
+      applyDashboardData(data);
+    } catch (err) {
+      if (!silent) showToast('載入失敗：' + err.message);
+    }
+  }
+
+  function renderAll() {
+    renderMessages();
+    renderTaskListOptions();
+    renderManageLists();
+    renderEvents();
+    renderTasks();
+  }
+
+  function setMsgFilter(filter, btn) {
+    state.msgFilter = filter;
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMessages();
+  }
+
+  function renderMessages() {
+    const container = document.getElementById('msgList');
+    const pendingTotal = state.messages.filter(m => m.status === '待處理').length;
+    document.getElementById('pendingCount').textContent = `${pendingTotal} 待處理`;
+
+    const badge = document.getElementById('mobileBadge');
+    badge.textContent = pendingTotal;
+    badge.style.display = pendingTotal > 0 ? 'inline-block' : 'none';
+
+    const filtered = state.messages.filter(m => {
+      if (state.msgFilter === 'pending') return m.status === '待處理';
+      if (state.msgFilter === 'suggested') return m.status === '待處理' && m.suggestedType !== 'none';
+      if (state.msgFilter === 'archived') return m.status === '已封存';
+      return true;
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<div style="color:#8E8E93; text-align:center; padding:28px;">目前沒有符合條件的訊息</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(m => {
+      const isDone = m.status !== '待處理';
+      let badgeHtml = `<span class="pill pill-gray">一般對話</span>`;
+      if (m.suggestedType === 'calendar') badgeHtml = `<span class="pill pill-blue">📅 建議加日曆</span>`;
+      if (m.suggestedType === 'task') badgeHtml = `<span class="pill pill-orange">✅ 建議加待辦</span>`;
+      if (isDone) badgeHtml = `<span class="pill pill-green">${escapeHtml(m.status)}</span>`;
+
+      let actionRight = '';
+      if (m.status === '已封存') {
+        actionRight = `<button class="ios-btn" onclick="unarchiveMsg('${escapeJs(m.id)}')">↩️ 取消封存</button>`;
+      } else if (!isDone) {
+        actionRight = `<button class="ios-btn" onclick="archiveMsg('${escapeJs(m.id)}')">封存</button>`;
+      }
+
+      return `
+        <div class="msg-card ${isDone ? 'done' : ''}">
+          <div class="msg-top">
+            <div class="sender-name">
+              <span>${escapeHtml(m.senderName)}</span>
+              <button class="edit-alias-btn" title="修改辨識名稱" onclick="editAlias('${escapeJs(m.userId)}', '${escapeJs(m.senderName)}')">✏️</button>
+            </div>
+            <span class="msg-time">${escapeHtml(m.time.slice(5, 16))}</span>
+          </div>
+          <div class="msg-text">${escapeHtml(m.text)}</div>
+          <div style="font-size:12px; color:#8E8E93;">${badgeHtml} ${escapeHtml(m.reason)}</div>
+          <div class="msg-actions">
+            <button class="ios-btn ios-btn-primary" onclick="fillFromMessage('${escapeJs(m.id)}')">➡️ 帶入建檔</button>
+            ${actionRight}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function fillFromMessage(msgId) {
+    const m = state.messages.find(x => x.id === msgId);
+    if (!m) return;
+
+    state.manualListOverride = false;
+    document.getElementById('linkedMessageId').value = m.id;
+    document.getElementById('itemTitle').value = m.suggestedTitle || `${m.senderName} - LINE 追蹤`;
+    document.getElementById('itemDesc').value = `【來源】${m.senderName} (${m.time})\n【內容】${m.text}`;
+
+    if (m.suggestedType === 'calendar') {
+      setMode('calendar');
+      if (m.suggestedTime) {
+        document.getElementById('startTime').value = m.suggestedTime;
+        const end = new Date(new Date(m.suggestedTime).getTime() + 60 * 60 * 1000);
+        document.getElementById('endTime').value = toLocalInput(end);
+      }
+    } else {
+      setMode('task');
+      selectTaskListByKeyword('個案');
+    }
+
+    autoClassifyTaskList();
+    if (window.innerWidth < 1024) switchMobileTab('panel-create');
+    showToast('已帶入訊息內容');
+  }
+
+  function autoClassifyTaskList() {
+    if (state.manualListOverride) return;
+    const text = (document.getElementById('itemTitle').value + ' ' + document.getElementById('itemDesc').value).toLowerCase();
+    const hint = document.getElementById('autoClassifyHint');
+    if (!text.trim()) { hint.textContent = ''; return; }
+
+    const caseKws = ['家訪', '電訪', '補件', '個案', '案主', '案母', '案童', 'line', '認養', '停扶', '補助', '訪視'];
+    const adminKws = ['行政', '報帳', '核銷', '會議', '開會', '公文', '簽呈', '統計', '盤點', '紀錄'];
+
+    for (let list of state.taskLists) {
+      const cleanName = list.title.replace(/待辦|追蹤|清單/g, '').trim();
+      if (cleanName.length >= 2 && text.includes(cleanName.toLowerCase())) {
+        document.getElementById('taskListSelect').value = list.id;
+        hint.textContent = `✨ 自動分類：${list.title}`;
+        return;
+      }
+    }
+    if (caseKws.some(k => text.includes(k))) {
+      const matched = selectTaskListByKeyword('個案');
+      hint.textContent = matched ? `✨ 自動分類：${matched}` : '';
+      return;
+    }
+    if (adminKws.some(k => text.includes(k))) {
+      const matched = selectTaskListByKeyword('行政');
+      hint.textContent = matched ? `✨ 自動分類：${matched}` : '';
+      return;
+    }
+    hint.textContent = '';
+  }
+
+  function onManualListSelect() {
+    state.manualListOverride = true;
+    document.getElementById('autoClassifyHint').textContent = '已手動指定分類';
+  }
+
+  function selectTaskListByKeyword(kw) {
+    const sel = document.getElementById('taskListSelect');
+    for (let opt of sel.options) {
+      if (opt.text.includes(kw)) { sel.value = opt.value; return opt.text; }
+    }
+    return '';
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('[data-mode]').forEach(el => el.classList.toggle('active', el.dataset.mode === mode));
+    document.getElementById('calendarFields').style.display = (mode === 'calendar' || mode === 'both') ? 'block' : 'none';
+    document.getElementById('taskFields').style.display = (mode === 'task' || mode === 'both') ? 'block' : 'none';
+  }
+
+  function addPrefix(prefix) {
+    const input = document.getElementById('itemTitle');
+    if (!input.value.startsWith(prefix)) input.value = prefix + input.value;
+    state.manualListOverride = false;
+    autoClassifyTaskList();
+    input.focus();
+  }
+
+  function resetForm() {
+    state.manualListOverride = false;
+    document.getElementById('linkedMessageId').value = '';
+    document.getElementById('itemTitle').value = '';
+    document.getElementById('itemLocation').value = '';
+    document.getElementById('itemGuests').value = '';
+    document.getElementById('reminderMinutes').value = '30';
+    document.getElementById('itemDesc').value = '';
+    document.getElementById('dueDate').value = '';
+    document.getElementById('allDay').checked = false;
+    document.getElementById('autoClassifyHint').textContent = '';
+    initDefaultTimes();
+  }
+
+  async function submitQuickCreate() {
+    const title = document.getElementById('itemTitle').value.trim();
+    if (!title) return showToast('請輸入標題');
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '建立中...';
+
+    const payload = {
+      mode: state.mode,
+      title: title,
+      location: document.getElementById('itemLocation').value.trim(),
+      guests: document.getElementById('itemGuests').value.trim(),
+      reminderMinutes: document.getElementById('reminderMinutes').value,
+      description: document.getElementById('itemDesc').value.trim(),
+      startTime: document.getElementById('startTime').value,
+      endTime: document.getElementById('endTime').value,
+      allDay: document.getElementById('allDay').checked,
+      taskListId: document.getElementById('taskListSelect').value,
+      dueDate: document.getElementById('dueDate').value,
+      messageId: document.getElementById('linkedMessageId').value
+    };
+
+    try {
+      const res = await callGasApi('quickCreateItem', payload);
+      showToast('已建立：' + (res.created || []).join('、'));
+      resetForm();
+      loadData();
+    } catch (err) {
+      showToast('建立失敗：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '確認建立';
+    }
+  }
+
+  function renderTaskListOptions() {
+    const sel = document.getElementById('taskListSelect');
+    const filterSel = document.getElementById('taskFilterSelect');
+    const prevVal = sel.value;
+    const prevFilter = filterSel.value;
+
+    sel.innerHTML = state.taskLists.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+    filterSel.innerHTML = '<option value="all">全部清單</option>' +
+      state.taskLists.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+
+    if (prevVal && state.taskLists.some(l => l.id === prevVal)) sel.value = prevVal;
+    if (prevFilter && (prevFilter === 'all' || state.taskLists.some(l => l.id === prevFilter))) filterSel.value = prevFilter;
+  }
+
+  function renderEvents() {
+    const el = document.getElementById('eventList');
+    if (!state.events.length) {
+      el.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">未來 7 天尚無日曆行程</div>';
+      return;
+    }
+    el.innerHTML = state.events.map(ev => `
+      <div class="event-item">
+        <div>
+          <div style="font-weight:600; font-size:14px;">${escapeHtml(ev.title)}</div>
+          ${ev.location ? `<div class="task-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
+        </div>
+        <div class="event-time">${ev.isAllDay ? ev.start.slice(0,5) + ' 全天' : `${ev.start} - ${ev.end}`}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderTasks() {
+    const el = document.getElementById('taskList');
+    const filterId = document.getElementById('taskFilterSelect').value;
+    const list = state.tasks.filter(t => filterId === 'all' || t.listId === filterId);
+
+    if (!list.length) {
+      el.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">目前沒有未完成待辦事項</div>';
+      return;
+    }
+    el.innerHTML = list.map(t => {
+      const optionsHtml = state.taskLists.map(l =>
+        `<option value="${escapeHtml(l.id)}" ${l.id === t.listId ? 'selected' : ''}>📁 ${escapeHtml(l.title)}</option>`
+      ).join('');
+      return `
+        <div class="task-item">
+          <div class="task-left">
+            <input type="checkbox" class="ios-check" onchange="finishTask('${escapeJs(t.listId)}', '${escapeJs(t.id)}')">
+            <div style="flex:1; min-width:0;">
+              <div class="task-title">${escapeHtml(t.title)}</div>
+              <div class="task-meta">
+                <select class="task-move-select" onchange="moveTask('${escapeJs(t.listId)}', '${escapeJs(t.id)}', this.value)">
+                  ${optionsHtml}
+                </select>
+                ${t.due ? `<span>⏰ ${escapeHtml(t.due)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function moveTask(sourceListId, taskId, targetListId) {
+    if (sourceListId === targetListId) return;
+    showToast('正在移動分類...');
+    try {
+      await callGasApi('moveTaskToList', { sourceListId, taskId, targetListId });
+      showToast('已更新任務分類');
+      loadData();
+    } catch (err) {
+      showToast('移動失敗：' + err.message);
+      loadData();
+    }
+  }
+
+  async function finishTask(listId, taskId) {
+    try {
+      await callGasApi('completeTask', { taskListId: listId, taskId });
+      showToast('已完成待辦');
+      loadData();
+    } catch (err) {
+      showToast('更新失敗：' + err.message);
+    }
+  }
+
+  async function archiveMsg(msgId) {
+    try {
+      await callGasApi('updateMessageStatus', { messageId: msgId, newStatus: '已封存' });
+      showToast('已封存訊息');
+      loadData();
+    } catch (err) {
+      showToast('操作失敗：' + err.message);
+    }
+  }
+
+  async function unarchiveMsg(msgId) {
+    try {
+      await callGasApi('updateMessageStatus', { messageId: msgId, newStatus: '待處理' });
+      showToast('已恢復為待處理');
+      loadData();
+    } catch (err) {
+      showToast('操作失敗：' + err.message);
+    }
+  }
+
+  async function editAlias(userId, currentName) {
+    const newName = prompt('請輸入此 LINE 聯絡人的辨識名稱（例如：王小美案家）：', currentName);
+    if (!newName || newName.trim() === currentName) return;
+    try {
+      await callGasApi('updateContactAlias', { userId, newAlias: newName.trim() });
+      showToast('已更新辨識名稱');
+      loadData();
+    } catch (err) {
+      showToast('更新失敗：' + err.message);
+    }
+  }
+
+  function openListModal() { renderManageLists(); document.getElementById('listModal').classList.add('open'); }
+  function closeListModal() { document.getElementById('listModal').classList.remove('open'); }
+  function renderManageLists() {
+    const container = document.getElementById('manageListContainer');
+    if (!container) return;
+    container.innerHTML = state.taskLists.map(l => `
+      <div class="list-manage-row">
+        <span style="font-weight:600;">📁 ${escapeHtml(l.title)}</span>
+        <div style="display:flex; gap:6px;">
+          <button class="ios-btn" onclick="handleRenameList('${escapeJs(l.id)}', '${escapeJs(l.title)}')">改名</button>
+          ${state.taskLists.length > 1 ? `<button class="ios-btn ios-btn-danger" onclick="handleDeleteList('${escapeJs(l.id)}', '${escapeJs(l.title)}')">刪除</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+  async function handleCreateList() {
+    const input = document.getElementById('newListTitle');
+    const title = input.value.trim();
+    if (!title) return showToast('請輸入清單名稱');
+    try {
+      await callGasApi('createTaskList', { title });
+      input.value = '';
+      showToast('已新增分流清單');
+      loadData();
+    } catch (err) { showToast('新增失敗：' + err.message); }
+  }
+  async function handleRenameList(listId, oldTitle) {
+    const newTitle = prompt('請輸入新的清單名稱：', oldTitle);
+    if (!newTitle || newTitle.trim() === oldTitle) return;
+    try {
+      await callGasApi('renameTaskList', { taskListId: listId, newTitle: newTitle.trim() });
+      showToast('已重新命名清單');
+      loadData();
+    } catch (err) { showToast('改名失敗：' + err.message); }
+  }
+  async function handleDeleteList(listId, title) {
+    if (!confirm(`確定要刪除「${title}」清單嗎？（清單內若有任務將會一併刪除）`)) return;
+    try {
+      await callGasApi('deleteTaskList', { taskListId: listId });
+      showToast('已刪除清單');
+      loadData();
+    } catch (err) { showToast('刪除失敗：' + err.message); }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+  function escapeJs(str) {
+    return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+</script>
 </body>
 </html>
