@@ -188,13 +188,41 @@
     .bento-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+      gap: 14px;
     }
+
+    .home-section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ios-subtext);
+      margin: 18px 0 8px 2px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-stats-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .summary-stats-4 .stat-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .summary-stats-4 .stat-box:active { transform: scale(0.96); }
 
     .bento-card {
       background: var(--ios-card);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      padding: 15px 16px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.04);
       display: flex;
       flex-direction: column;
@@ -204,9 +232,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
+    }
+
+    .empty-hint {
+      color: var(--ios-subtext);
+      font-size: 13px;
+      padding: 14px 12px;
+      text-align: center;
     }
 
     .weather-box {
@@ -455,6 +490,7 @@
 
       .home-container { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
       .bento-grid { grid-template-columns: 1fr; gap: 12px; }
+      .summary-stats-4 { grid-template-columns: repeat(2, 1fr); }
       .home-container.mobile-hidden { display: none !important; }
 
       .grid { display: block !important; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
@@ -555,14 +591,14 @@
     <button class="ios-btn ios-btn-primary" onclick="goQuickCreate()">➕ 快速新增行程 / 待辦</button>
   </div>
 
+  <!-- 1. 第一排：天氣 + 今日數字儀表板 -->
   <div class="bento-grid">
-    <!-- 1. 天氣卡片 -->
     <section class="bento-card">
       <div class="bento-header">
         <span>🌤️ 台北市南港區天氣</span>
-        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="loadWeather()">更新天氣</button>
+        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="loadWeather()">更新</button>
       </div>
-      <div id="weatherBox" class="weather-box">
+      <div id="weatherBox" class="weather-box" style="flex:1;">
         <div>
           <div class="weather-temp">--°C</div>
           <div class="weather-desc">載入天氣中...</div>
@@ -571,66 +607,35 @@
       </div>
     </section>
 
-    <!-- 2. LINE 進行中訊息摘要 -->
     <section class="bento-card">
       <div class="bento-header">
-        <span>💬 LINE@ 家庭訊息摘要</span>
-        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('line')">查看全部</button>
+        <span>📊 今日待處理指標</span>
+        <span class="home-date" style="font-size:11px;">點擊方塊快速前往</span>
       </div>
-      <div class="summary-stats">
-        <div class="stat-box">
-          <div id="statLinePending" class="stat-num">0</div>
-          <div class="stat-label">LINE 待處理</div>
-        </div>
-        <div class="stat-box">
-          <div id="statLineSuggested" class="stat-num" style="color:var(--ios-orange);">0</div>
-          <div class="stat-label">建議轉日曆/待辦</div>
-        </div>
-        <div class="stat-box">
+      <div class="summary-stats-4">
+        <div class="stat-box" onclick="goToOverviewTab()">
           <div id="statTodayEvents" class="stat-num" style="color:var(--ios-green);">0</div>
           <div class="stat-label">本日行程</div>
         </div>
-      </div>
-      <div id="homeLineSummary" class="ios-list-group">載入中...</div>
-    </section>
-
-    <!-- 3. Teams 頻道訊息摘要 -->
-    <section class="bento-card">
-      <div class="bento-header">
-        <span>📢 Teams 頻道訊息摘要</span>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span id="badgeTeamsChannel" class="pill pill-blue">0 待處理</span>
-          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('teams_channel')">查看全部</button>
+        <div class="stat-box" onclick="goToOverviewTab()">
+          <div id="statOpenTasks" class="stat-num" style="color:var(--ios-red);">0</div>
+          <div class="stat-label">未完成待辦</div>
+        </div>
+        <div class="stat-box" onclick="goToSourceTab('line')">
+          <div id="statLinePending" class="stat-num">0</div>
+          <div class="stat-label">LINE@ 待處理</div>
+        </div>
+        <div class="stat-box" onclick="goToSourceTab('all')">
+          <div id="statOtherPending" class="stat-num" style="color:var(--ios-orange);">0</div>
+          <div class="stat-label">Teams / 信件</div>
         </div>
       </div>
-      <div id="homeTeamsChannelSummary" class="ios-list-group">載入中...</div>
     </section>
+  </div>
 
-    <!-- 4. Teams 聊天訊息摘要 -->
-    <section class="bento-card">
-      <div class="bento-header">
-        <span>💭 Teams 聊天訊息摘要</span>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span id="badgeTeamsChat" class="pill pill-orange">0 待處理</span>
-          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('teams_chat')">查看全部</button>
-        </div>
-      </div>
-      <div id="homeTeamsChatSummary" class="ios-list-group">載入中...</div>
-    </section>
-
-    <!-- 5. 本日 Outlook 信件摘要 -->
-    <section class="bento-card">
-      <div class="bento-header">
-        <span>📧 本日 Outlook 信件摘要</span>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span id="badgeOutlook" class="pill pill-green">0 待處理</span>
-          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('outlook')">查看全部</button>
-        </div>
-      </div>
-      <div id="homeOutlookSummary" class="ios-list-group">載入中...</div>
-    </section>
-
-    <!-- 6. 本日行事曆清單 -->
+  <!-- 2. 第二排：今日重點排程與待辦（優先排序） -->
+  <div class="home-section-label">📌 今日重點排程與待辦（依時間與急迫度排序）</div>
+  <div class="bento-grid">
     <section class="bento-card">
       <div class="bento-header">
         <span>📅 本日行事曆清單</span>
@@ -639,13 +644,63 @@
       <div id="homeTodayEvents" class="ios-list-group">載入中...</div>
     </section>
 
-    <!-- 7. 本日／未完成待辦清單 -->
     <section class="bento-card">
       <div class="bento-header">
         <span>✅ 本日與重要待辦</span>
-        <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="openListModal()">⚙️ 管理清單</button>
+        <div style="display:flex; gap:6px;">
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToOverviewTab()">全部</button>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="openListModal()">⚙️</button>
+        </div>
       </div>
       <div id="homeTodayTasks" class="ios-list-group">載入中...</div>
+    </section>
+  </div>
+
+  <!-- 3. 第三排：各管道即時訊息摘要（依最新時間排序） -->
+  <div class="home-section-label">📬 各管道即時訊息摘要（依最新時間排序）</div>
+  <div class="bento-grid">
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>💬 LINE@ 家庭訊息</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeLine" class="pill pill-blue">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('line')">查看</button>
+        </div>
+      </div>
+      <div id="homeLineSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>📢 Teams 頻道訊息</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeTeamsChannel" class="pill pill-blue">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('teams_channel')">查看</button>
+        </div>
+      </div>
+      <div id="homeTeamsChannelSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>💭 Teams 聊天訊息</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeTeamsChat" class="pill pill-orange">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('teams_chat')">查看</button>
+        </div>
+      </div>
+      <div id="homeTeamsChatSummary" class="ios-list-group">載入中...</div>
+    </section>
+
+    <section class="bento-card">
+      <div class="bento-header">
+        <span>📧 Outlook 信件摘要</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="badgeOutlook" class="pill pill-green">0 待處理</span>
+          <button class="ios-btn" style="min-height:28px; padding:4px 10px; font-size:12px;" onclick="goToSourceTab('outlook')">查看</button>
+        </div>
+      </div>
+      <div id="homeOutlookSummary" class="ios-list-group">載入中...</div>
     </section>
   </div>
 </main>
@@ -1211,19 +1266,34 @@
     return 'line';
   }
 
-  /* 渲染首頁總覽 */
+  /* 渲染首頁總覽（依急迫度與時間排序） */
   function renderHome() {
-    const visiblePending = state.messages.filter(m => m.status === '待處理' && isMessageVisible(m));
+    const visiblePending = state.messages
+      .filter(m => m.status === '待處理' && isMessageVisible(m))
+      .slice()
+      .sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+
     const linePending = visiblePending.filter(m => getMsgSourceType(m) === 'line');
     const channelPending = visiblePending.filter(m => getMsgSourceType(m) === 'teams_channel');
     const chatPending = visiblePending.filter(m => getMsgSourceType(m) === 'teams_chat');
     const outlookPending = visiblePending.filter(m => getMsgSourceType(m) === 'outlook');
-    const lineSuggested = linePending.filter(m => m.suggestedType !== 'none');
-    const todayEvents = state.events.filter(ev => ev.isToday);
+    const visibleTasks = state.tasks.filter(t => !state.hiddenListIds.includes(t.listId));
 
-    document.getElementById('statLinePending').textContent = linePending.length;
-    document.getElementById('statLineSuggested').textContent = lineSuggested.length;
+    // 本日行事曆排序：全天置頂，其餘依開始時間由早到晚
+    const todayEvents = state.events
+      .filter(ev => ev.isToday)
+      .slice()
+      .sort((a, b) => {
+        if (a.isAllDay !== b.isAllDay) return a.isAllDay ? -1 : 1;
+        return (a.start || '').localeCompare(b.start || '');
+      });
+
     document.getElementById('statTodayEvents').textContent = todayEvents.length;
+    document.getElementById('statOpenTasks').textContent = visibleTasks.length;
+    document.getElementById('statLinePending').textContent = linePending.length;
+    document.getElementById('statOtherPending').textContent = channelPending.length + chatPending.length + outlookPending.length;
+
+    document.getElementById('badgeLine').textContent = `${linePending.length} 待處理`;
     document.getElementById('badgeTeamsChannel').textContent = `${channelPending.length} 待處理`;
     document.getElementById('badgeTeamsChat').textContent = `${chatPending.length} 待處理`;
     document.getElementById('badgeOutlook').textContent = `${outlookPending.length} 待處理`;
@@ -1236,11 +1306,11 @@
     // 本日行事曆（加入日期 MM/dd 與星期）
     const evEl = document.getElementById('homeTodayEvents');
     if (!todayEvents.length) {
-      evEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">今日無排定行事曆行程</div>';
+      evEl.innerHTML = '<div class="empty-hint">今日無排定行事曆行程</div>';
     } else {
       evEl.innerHTML = todayEvents.map(ev => `
         <div class="event-item">
-          <div>
+          <div style="min-width:0; flex:1;">
             <div style="font-weight:600; font-size:14px;">${escapeHtml(ev.title)}</div>
             ${ev.location ? `<div class="task-meta">📍 ${escapeHtml(ev.location)}</div>` : ''}
           </div>
@@ -1249,32 +1319,40 @@
       `).join('');
     }
 
-    // 本日與未完成重要待辦（自動排除已隱藏清單，優先顯示今天或無到期日）
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const visibleTasks = state.tasks.filter(t => !state.hiddenListIds.includes(t.listId));
+    // 本日與重要待辦（自動排除已隱藏清單，依逾期 > 今日到期 > 未來到期 > 無到期日排序）
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     const priorityTasks = visibleTasks
       .slice()
-      .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))
+      .sort((a, b) => (a.due || '9999-99-99').localeCompare(b.due || '9999-99-99'))
       .slice(0, 6);
 
     const tEl = document.getElementById('homeTodayTasks');
     if (!priorityTasks.length) {
-      tEl.innerHTML = '<div style="color:#8E8E93; font-size:13px; padding:14px;">目前沒有待辦事項 🎉</div>';
+      tEl.innerHTML = '<div class="empty-hint">目前沒有待辦事項 🎉</div>';
     } else {
-      tEl.innerHTML = priorityTasks.map(t => `
-        <div class="task-item">
-          <div class="task-left">
-            <input type="checkbox" class="ios-check" onchange="finishTask('${escapeJs(t.listId)}', '${escapeJs(t.id)}', this)">
-            <div style="flex:1; min-width:0;">
-              <div class="task-title">${escapeHtml(t.title)}</div>
-              <div class="task-meta">
-                <span>📁 ${escapeHtml(t.listTitle)}</span>
-                ${t.due ? `<span style="color:${t.due <= todayIso ? 'var(--ios-red)' : 'var(--ios-subtext)'};">⏰ ${escapeHtml(t.due)}</span>` : ''}
+      tEl.innerHTML = priorityTasks.map(t => {
+        let dueBadge = '';
+        if (t.due) {
+          if (t.due < todayIso) dueBadge = `<span class="pill pill-red">逾期 ${escapeHtml(t.due.slice(5))}</span>`;
+          else if (t.due === todayIso) dueBadge = `<span class="pill pill-orange">今日到期</span>`;
+          else dueBadge = `<span>⏰ ${escapeHtml(t.due.slice(5))}</span>`;
+        }
+        return `
+          <div class="task-item">
+            <div class="task-left">
+              <input type="checkbox" class="ios-check" onchange="finishTask('${escapeJs(t.listId)}', '${escapeJs(t.id)}', this)">
+              <div style="flex:1; min-width:0;">
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                <div class="task-meta">
+                  <span>📁 ${escapeHtml(t.listTitle)}</span>
+                  ${dueBadge}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
   }
 
@@ -1282,16 +1360,19 @@
     const el = document.getElementById(containerId);
     if (!el) return;
     if (!list.length) {
-      el.innerHTML = `<div style="color:#8E8E93; font-size:13px; padding:14px;">${emptyText}</div>`;
+      el.innerHTML = `<div class="empty-hint">${emptyText}</div>`;
       return;
     }
-    el.innerHTML = list.slice(0, 4).map(m => `
+    el.innerHTML = list.slice(0, 3).map(m => `
       <div class="event-item" style="cursor:pointer;" onclick="fillFromMessage('${escapeJs(m.id)}')">
         <div style="min-width:0; flex:1;">
-          <div style="font-weight:600; font-size:14px;">${escapeHtml(m.senderName)}</div>
-          <div style="font-size:13px; color:#636366; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.text)}</div>
+          <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+            <span style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.senderName)}</span>
+            <span style="font-size:11px; color:var(--ios-subtext); white-space:nowrap;">${escapeHtml((m.time || '').slice(5, 16))}</span>
+          </div>
+          <div style="font-size:13px; color:#636366; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${escapeHtml(m.text)}</div>
         </div>
-        <span class="pill ${m.suggestedType==='calendar'?'pill-blue':(m.suggestedType==='task'?'pill-orange':'pill-gray')}">
+        <span class="pill ${m.suggestedType==='calendar'?'pill-blue':(m.suggestedType==='task'?'pill-orange':'pill-gray')}" style="align-self:center;">
           ${m.suggestedType==='calendar'?'建議日曆':(m.suggestedType==='task'?'建議待辦':'待處理')}
         </span>
       </div>
