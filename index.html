@@ -1258,7 +1258,26 @@
     document.getElementById('lastUpdated').textContent = `更新於 ${t}`;
   }
 
+  function isOutlookSystemNoise(m) {
+    const name = (m.senderName || '').toLowerCase();
+    if (!name.startsWith('[outlook]')) return false;
+    const text = (m.text || '').toLowerCase();
+    const noiseSenders = [
+      'teams.microsoft.com', 'powerautomatenoreply@microsoft.com', 'microsoftflow',
+      'sharepointonline.com', 'viva@microsoft.com', 'planner.microsoft.com'
+    ];
+    if (noiseSenders.some(s => name.includes(s))) return true;
+    const isNoReply = name.includes('noreply') || name.includes('no-reply') || name.includes('donotreply');
+    const noiseKeywords = [
+      'teams', 'power automate', '個流程已失敗', 'flow has failed',
+      '未接活動', 'missed activity', '提及了您', 'mentioned you',
+      '每日摘要', '每週摘要', 'digest', 'sharepoint'
+    ];
+    return isNoReply && noiseKeywords.some(k => text.includes(k));
+  }
+
   function isMessageVisible(m) {
+    if (isOutlookSystemNoise(m)) return false;
     if (!state.hiddenTeamsSources.length) return true;
     return !state.hiddenTeamsSources.some(src => m.senderName && m.senderName.includes(src));
   }
