@@ -346,6 +346,17 @@
       margin-bottom: 12px;
       gap: 2px;
     }
+    .segmented-wrap {
+      flex-wrap: wrap;
+    }
+    .segmented-wrap .seg-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .mobile-msg-switch { display: none; }
 
     .seg-btn {
       flex: 1;
@@ -495,6 +506,9 @@
     body.force-mobile header h1 { font-size: 16px; }
     body.force-mobile .home-container { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
     body.force-mobile .bento-grid { grid-template-columns: 1fr; gap: 12px; }
+    body.force-mobile .mobile-msg-switch { display: flex; }
+    body.force-mobile .msg-summary-card { display: none; }
+    body.force-mobile .msg-summary-card.mobile-card-active { display: flex; }
     body.force-mobile .home-container.mobile-hidden { display: none !important; }
     body.force-mobile .grid { display: block !important; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
     body.force-mobile .grid.mobile-hidden { display: none !important; }
@@ -520,6 +534,9 @@
 
       .home-container { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
       .bento-grid { grid-template-columns: 1fr; gap: 12px; }
+      .mobile-msg-switch { display: flex; }
+      .msg-summary-card { display: none; }
+      .msg-summary-card.mobile-card-active { display: flex; }
       .summary-stats-4 { grid-template-columns: repeat(2, 1fr); }
       .home-container.mobile-hidden { display: none !important; }
 
@@ -688,8 +705,14 @@
 
   <!-- 3. 第三排：各管道即時訊息摘要（依最新時間排序） -->
   <div class="home-section-label">📬 各管道即時訊息摘要（依最新時間排序）</div>
+  <div class="segmented segmented-wrap mobile-msg-switch" style="margin-bottom:10px;">
+    <button class="seg-btn active" data-home-msg="line" onclick="switchHomeMsgCard('line', this)">💬 LINE <span id="hmCntLine"></span></button>
+    <button class="seg-btn" data-home-msg="channel" onclick="switchHomeMsgCard('channel', this)">📢 頻道 <span id="hmCntChannel"></span></button>
+    <button class="seg-btn" data-home-msg="chat" onclick="switchHomeMsgCard('chat', this)">💭 聊天 <span id="hmCntChat"></span></button>
+    <button class="seg-btn" data-home-msg="outlook" onclick="switchHomeMsgCard('outlook', this)">📧 信件 <span id="hmCntOutlook"></span></button>
+  </div>
   <div class="bento-grid">
-    <section class="bento-card">
+    <section id="homeCard-line" class="bento-card msg-summary-card mobile-card-active">
       <div class="bento-header">
         <span>💬 LINE@ 家庭訊息</span>
         <div style="display:flex; gap:6px; align-items:center;">
@@ -700,7 +723,7 @@
       <div id="homeLineSummary" class="ios-list-group">載入中...</div>
     </section>
 
-    <section class="bento-card">
+    <section id="homeCard-channel" class="bento-card msg-summary-card">
       <div class="bento-header">
         <span>📢 Teams 頻道訊息</span>
         <div style="display:flex; gap:6px; align-items:center;">
@@ -711,7 +734,7 @@
       <div id="homeTeamsChannelSummary" class="ios-list-group">載入中...</div>
     </section>
 
-    <section class="bento-card">
+    <section id="homeCard-chat" class="bento-card msg-summary-card">
       <div class="bento-header">
         <span>💭 Teams 聊天訊息</span>
         <div style="display:flex; gap:6px; align-items:center;">
@@ -722,7 +745,7 @@
       <div id="homeTeamsChatSummary" class="ios-list-group">載入中...</div>
     </section>
 
-    <section class="bento-card">
+    <section id="homeCard-outlook" class="bento-card msg-summary-card">
       <div class="bento-header">
         <span>📧 Outlook 信件摘要</span>
         <div style="display:flex; gap:6px; align-items:center;">
@@ -739,15 +762,16 @@
 <div id="workspaceView" class="grid hidden-view mobile-hidden">
   <!-- 欄 1：LINE@ / Teams 訊息分流追蹤 -->
   <section id="panel-line" class="panel mobile-active">
-    <div class="panel-header">
-      <span>💬 訊息追蹤分流</span>
+    <div class="panel-header" style="flex-wrap:wrap; gap:6px;">
+      <span>💬 訊息分流</span>
       <div style="display:flex; align-items:center; gap:6px;">
+        <button class="ios-btn" style="min-height:28px; padding:3px 9px; font-size:12px;" onclick="batchArchiveCurrent(this)" title="一鍵封存目前分頁的所有待處理訊息">🗄️ 一鍵封存</button>
         <button class="ios-btn" style="min-height:28px; padding:3px 9px; font-size:12px;" onclick="openTeamsModal()">⚙️ 頻道</button>
-        <span id="pendingCount" class="pill pill-red">0 待處理</span>
+        <span id="pendingCount" class="pill pill-red">0</span>
       </div>
     </div>
     <div class="panel-body">
-      <div class="segmented" style="margin-bottom:8px;">
+      <div class="segmented segmented-wrap" style="margin-bottom:8px;">
         <button class="seg-btn active" data-source="all" onclick="setMsgSource('all', this)">📊 總覽 <span id="cntAll"></span></button>
         <button class="seg-btn" data-source="line" onclick="setMsgSource('line', this)">💬 LINE <span id="cntLine"></span></button>
         <button class="seg-btn" data-source="teams_channel" onclick="setMsgSource('teams_channel', this)">📢 頻道 <span id="cntChannel"></span></button>
@@ -1346,6 +1370,11 @@
     document.getElementById('badgeTeamsChannel').textContent = `${channelPending.length} 待處理`;
     document.getElementById('badgeTeamsChat').textContent = `${chatPending.length} 待處理`;
     document.getElementById('badgeOutlook').textContent = `${outlookPending.length} 待處理`;
+
+    document.getElementById('hmCntLine').textContent = linePending.length ? `(${linePending.length})` : '';
+    document.getElementById('hmCntChannel').textContent = channelPending.length ? `(${channelPending.length})` : '';
+    document.getElementById('hmCntChat').textContent = chatPending.length ? `(${chatPending.length})` : '';
+    document.getElementById('hmCntOutlook').textContent = outlookPending.length ? `(${outlookPending.length})` : '';
 
     renderHomeMsgBlock('homeLineSummary', linePending, '目前無待處理的 LINE@ 訊息 ✨');
     renderHomeMsgBlock('homeTeamsChannelSummary', channelPending, '目前無待處理的 Teams 頻道訊息 ✨');
@@ -1954,6 +1983,35 @@
       loadData(true);
     } catch (err) {
       showToast('回覆失敗：' + err.message);
+    }
+  }
+
+  function switchHomeMsgCard(key, btn) {
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.msg-summary-card').forEach(c => c.classList.remove('mobile-card-active'));
+    const target = document.getElementById(`homeCard-${key}`);
+    if (target) target.classList.add('mobile-card-active');
+  }
+
+  async function batchArchiveCurrent(btn) {
+    const visibleMessages = state.messages.filter(isMessageVisible);
+    const sourceMessages = state.msgSource === 'all'
+      ? visibleMessages
+      : visibleMessages.filter(m => getMsgSourceType(m) === state.msgSource);
+    const pendingIds = sourceMessages.filter(m => m.status === '待處理').map(m => m.id);
+
+    if (!pendingIds.length) {
+      return showToast('目前分頁沒有待處理的訊息');
+    }
+    if (!confirm(`確定要一鍵封存目前分頁中的 ${pendingIds.length} 筆待處理訊息嗎？`)) return;
+
+    try {
+      const res = await callGasApi('batchArchiveMessages', { messageIds: pendingIds }, btn, '封存中');
+      showToast(`已一鍵封存 ${res.count || pendingIds.length} 筆訊息`);
+      loadData(true);
+    } catch (err) {
+      showToast('封存失敗：' + err.message);
     }
   }
 
